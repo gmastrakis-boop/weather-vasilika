@@ -1,19 +1,9 @@
 /* Υπολογισμός κινδύνου. Τρέχει και στον browser και στο Node. */
 (function (root) {
-  // Όρια βροχής σε mm ανά κυλιόμενο παράθυρο: [κίτρινο, κόκκινο].
-  // Προσωρινά: με βάση το πόσο σπάνια είναι τέτοια βροχή στην περιοχή (2016–2026).
-  // Να προσαρμοστούν όταν μάθουμε πότε μπήκε πραγματικά νερό.
+  // Μετράει μόνο η πολλή βροχή σε λίγη ώρα: άθροισμα 3 ωρών, σε mm.
+  // Βροχή μίας ώρας περιλαμβάνεται, αφού μπαίνει στο ίδιο τρίωρο.
   const CONFIG = {
-    windows: [
-      // Ξαφνική, δυνατή βροχή: το μεγαλύτερο πρόβλημα για αυτό το σπίτι.
-      { hours: 1, yellow: 7, red: 12 },
-      { hours: 3, yellow: 12, red: 20 },
-      { hours: 6, yellow: 17, red: 27 },
-      // Βροχή που μαζεύεται και ανεβάζει το νερό στο έδαφος.
-      { hours: 24, yellow: 17, red: 27 },
-      { hours: 72, yellow: 36, red: 55 },
-      { hours: 168, yellow: 64, red: 92 }
-    ],
+    windows: [{ hours: 3, yellow: 12, red: 16 }],
     minModels: 3
   };
 
@@ -25,7 +15,7 @@
       if (series[k] === null || series[k] === undefined) return null;
       s += series[k];
     }
-    return s;
+    return Math.round(s * 10) / 10; // ώστε το 11,999999 να μετράει ως 12
   }
 
   // Χειρότερη κατάσταση ενός μοντέλου στις ώρες [from, to].
@@ -65,15 +55,24 @@
     return { level, n, disagree: top > mid, top, worst: pick.worst };
   }
 
-  // Τυπική (διάμεση) βροχή όλων των μοντέλων στο διάστημα [from, to].
-  function total(models, from, to) {
-    const sums = Object.values(models)
-      .map(s => windowSum(s, to, to - from + 1))
-      .filter(v => v !== null);
-    return sums.length ? median(sums) : null;
+  // Η πιο βροχερή 3ωρη περίοδος που τελειώνει στο [from, to], για ένα μοντέλο. null αν λείπουν τιμές.
+  function strongest(series, from, to) {
+    let best = 0;
+    for (let i = from; i <= to; i++) {
+      const mm = windowSum(series, i, CONFIG.windows[0].hours);
+      if (mm === null) return null;
+      best = Math.max(best, mm);
+    }
+    return best;
   }
 
-  const api = { CONFIG, windowSum, assess, combine, total };
+  // Η τυπική (διάμεση) τιμή της, σε όλα τα μοντέλα.
+  function typical(models, from, to) {
+    const values = Object.values(models).map(s => strongest(s, from, to)).filter(v => v !== null);
+    return values.length ? median(values) : null;
+  }
+
+  const api = { CONFIG, windowSum, assess, combine, strongest, typical };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Risk = api;
 })(this);

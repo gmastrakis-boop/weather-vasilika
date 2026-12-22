@@ -4,185 +4,202 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#155092">
+<meta name="apple-mobile-web-app-title" content="Νερό;">
 <title>Θα μπει νερό;</title>
 <style>
-  :root {
-    --page:#f3f7f7; --ink:#0d2b3e; --soft:#4c6675; --line:#cfdde0; --water:#1677a8;
-    --sky1:#a9d8ea; --sky2:#e4f3f4; --soil:#c59a6d; --soil2:#a67a52; --wall:#fdf8ee; --cellar:#5b4638; --roof:#b4523c;
-    --g:#17704a; --y:#f4b01e; --r:#bd2f22; --u:#5f727c;
-  }
+  :root { --g:#30d158; --y:#ffd60a; --r:#ff453a; --u:#aeb6bf; --rainc:#7fd4ff;
+    --soil:#b98d63; --soil2:#8f6a48; --wall:#fbfbfd; --cellar:#4a3a30; --roof:#c4573f; --water:#3fb2f0;
+    --glass:rgba(9,35,70,.26); --hair:rgba(255,255,255,.18); --soft:rgba(255,255,255,.8); }
   @media (prefers-color-scheme: dark) {
-    :root { --page:#0c2130; --ink:#eaf5f7; --soft:#9fbcc8; --line:#23455a; --water:#4cb4dc;
-      --sky1:#0c2130; --sky2:#1d455c; --soil:#6e5139; --soil2:#533c2b; --wall:#d9d2c3; --cellar:#2b211c; --roof:#99422f; }
+    :root { --glass:rgba(0,0,0,.28); --soil:#6e5139; --soil2:#533c2b; --wall:#e3e3e8; --cellar:#2b211c; --roof:#a4452f; }
   }
-  * { box-sizing:border-box; margin:0; }
-  body { font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--page); color:var(--ink);
-         -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:1040px; margin:auto; padding-inline:20px; }
-  .l0 { --c:var(--g); --on:#fff; } .l1 { --c:var(--y); --on:#2a1d00; }
-  .l2 { --c:var(--r); --on:#fff; } .lu { --c:var(--u); --on:#fff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:#1b4f8a; }
+  body { font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI Variable Text","Segoe UI",sans-serif;
+         color:#fff; -webkit-font-smoothing:antialiased; min-height:100vh; letter-spacing:-.01em; }
+  /* Σταθερός ουρανός πίσω από όλα, αλλάζει με τον καιρό */
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(#155092,#3577b4 55%,#4a88bd); }
+  body.l1::before { background:linear-gradient(#3b4a5e,#5d6d80 55%,#758493); }
+  body.l2::before { background:linear-gradient(#121824,#2b3446 55%,#414c5f); }
+  body.lu::before { background:linear-gradient(#4a525c,#6b737d); }
+  @media (prefers-color-scheme: dark) {
+    body::before { background:linear-gradient(#08162e,#163a63 60%,#1f4a75); }
+    body.l1::before { background:linear-gradient(#141b25,#2e3a49); }
+    body.l2::before { background:linear-gradient(#05070c,#1c2331); }
+    body.lu::before { background:linear-gradient(#15181c,#2b3036); }
+  }
+  .wrap { max-width:860px; margin:auto; padding-inline:16px; }
+  .l0 { --c:var(--g); --on:#04290f; } .l1 { --c:var(--y); --on:#2e2400; }
+  .l2 { --c:var(--r); --on:#fff; } .lu { --c:var(--u); --on:#15181c; }
 
-  /* Ο ουρανός αλλάζει με τον καιρό */
-  #hero { background:linear-gradient(var(--sky1),var(--sky2)); overflow:hidden; }
-  #hero.l1 { --sky1:#8fa9b8; --sky2:#d3dcd9; }
-  #hero.l2 { --sky1:#24384a; --sky2:#4d6475; color:#fff; }
-  #hero.lu { --sky1:#b4bec3; --sky2:#dde2e3; }
-  @media (prefers-color-scheme: dark) {
-    #hero.l1 { --sky1:#14202a; --sky2:#38495a; }
-    #hero.l2 { --sky1:#070d14; --sky2:#2a3442; }
-    #hero.lu { --sky1:#1a2329; --sky2:#333f46; }
-  }
-  .top { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:18px; font-size:.95rem; }
-  .top h1 { font-size:inherit; }
-  .stage { display:grid; align-items:end; }
-  .say { padding-top:36px; position:relative; z-index:1; }
-  .dot { display:inline-block; width:.42em; height:.42em; border-radius:50%; background:var(--c);
-         margin-right:.22em; vertical-align:.14em; box-shadow:0 0 0 .1em color-mix(in srgb,var(--c) 30%,transparent); }
-  #verdict { display:block; font-size:clamp(2.7rem,11.5vw,4.6rem); line-height:1.02; letter-spacing:-.035em;
-             font-weight:800; text-wrap:balance; }
-  #hero.l1 .say { text-shadow:0 1px 14px var(--sky2); }
-  #why { margin-top:16px; max-width:36ch; font-size:1.12rem; }
-  #next { display:inline-block; margin-top:18px; background:var(--c); color:var(--on); font-weight:700;
-          padding:10px 18px; border-radius:12px; text-shadow:none; }
+  .top { text-align:center; padding-top:max(36px,env(safe-area-inset-top)); }
+  .top h1 { font-size:2rem; font-weight:500; letter-spacing:-.02em; line-height:1.15; }
+  .top span { color:var(--soft); font-size:.95rem; }
+  .say { text-align:center; padding-block:26px 30px; text-shadow:0 1px 12px rgba(0,0,0,.18); }
+  .say > p:first-child { color:var(--soft); font-size:.95rem; }
+  #verdict { display:block; font-size:clamp(3rem,13vw,5.5rem); line-height:1.04; font-weight:600;
+             letter-spacing:-.045em; margin-block:8px 12px; text-wrap:balance; }
+  .dot { display:block; width:14px; height:14px; border-radius:50%; background:var(--c); margin:6px auto 12px;
+         box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 28%,transparent); }
+  #why { max-width:38ch; margin:auto; font-size:1.12rem; text-wrap:balance; }
+  #next { display:inline-block; margin-top:18px; background:var(--c); color:var(--on); font-weight:600;
+          padding:9px 20px; border-radius:980px; text-shadow:none; }
   #next[hidden] { display:none; }
-  figure { margin:0 -20px; }
-  #scene { display:block; width:100%; height:auto; }
-  figcaption { background:var(--soil2); color:#fff; font-size:.8rem; padding:8px 20px 14px; }
-  #water { transition:transform 1.6s cubic-bezier(.3,.7,.2,1); }
-  #wave { animation:wave 5s linear infinite; }
-  @keyframes wave { to { transform:translateX(-80px); } }
-  #drops line { stroke:var(--water); stroke-width:1.6; stroke-linecap:round; animation:fall linear infinite; }
-  #hero.l2 #drops line { stroke:#dcecf4; }
-  @keyframes fall { from { transform:translateY(-130px); } to { transform:translateY(130px); } }
 
-  h2 { font-size:1.6rem; letter-spacing:-.02em; line-height:1.2; margin-bottom:6px; }
-  .soft, small { color:var(--soft); font-size:.9rem; }
-  main section { padding-block:36px; border-bottom:1px solid var(--line); min-width:0; }
-
-  /* Ώρα με την ώρα */
-  .chart { position:relative; height:170px; margin-top:22px; }
-  .bars { display:flex; align-items:flex-end; gap:2px; height:100%; border-bottom:2px solid var(--ink); }
-  .bar { flex:1; height:100%; position:relative; }
-  .bar i, .bar b { position:absolute; left:0; right:0; bottom:0; border-radius:3px 3px 0 0; }
-  .bar i { background:color-mix(in srgb,var(--water) 25%,transparent); }
-  .bar b { background:var(--water); }
-  .bar b.y { background:var(--y); } .bar b.r { background:var(--r); }
-  .rule { position:absolute; left:0; right:0; border-top:1px dashed var(--soft); }
-  .rule span { position:absolute; right:0; bottom:1px; font-size:.75rem; color:var(--soft); }
-  .axis { display:flex; font-size:.75rem; color:var(--soft); margin-top:4px; }
-  .axis span { flex:1; }
-  .key { display:flex; gap:18px; margin-top:12px; flex-wrap:wrap; }
-  .key span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; background:var(--water); }
-  .key span + span::before { opacity:.25; }
-
-  /* Ημέρες */
-  ul.days { list-style:none; padding:0; margin-block:14px; }
-  .days li { display:grid; grid-template-columns:5.6rem 1fr 7rem; gap:12px; align-items:center; padding-block:9px; }
-  .days .d { font-weight:600; }
-  .meter { display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--soft); }
-  .meter i { height:12px; border-radius:6px; background:var(--water); }
-  .badge { background:var(--c); color:var(--on); border-radius:8px; padding:4px 0; text-align:center; font-weight:700; font-size:.85rem; }
-  .far .d, .far .meter { opacity:.65; }
-
-  table { width:100%; border-collapse:collapse; margin-block:14px; font-variant-numeric:tabular-nums; }
-  td, th { padding:12px 0; border-top:1px solid var(--line); text-align:right; }
-  th { border-top:0; font-weight:500; font-size:.9rem; color:var(--soft); padding-block:0 8px; }
-  td { font-size:1.9rem; font-weight:700; letter-spacing:-.02em; }
-  td:first-child, th:first-child { text-align:left; }
-  td:first-child { font-size:1rem; font-weight:500; }
-
-  iframe { display:block; width:100%; height:320px; border:0; border-radius:16px; margin-block:14px; }
+  .card { background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.5); backdrop-filter:blur(30px) saturate(1.5);
+          border-radius:22px; padding:18px; margin-bottom:12px; min-width:0; box-shadow:inset 0 0 0 .5px var(--hair); }
+  h2 { font-size:1.2rem; font-weight:600; letter-spacing:-.02em; line-height:1.25; margin-bottom:6px; }
+  p + p { margin-top:8px; }
+  .soft, small { color:var(--soft); font-size:.86rem; }
+  small { display:block; margin-top:10px; }
   a { color:inherit; }
-  :focus-visible { outline:3px solid var(--water); outline-offset:3px; }
-  footer { padding-block:28px 40px; }
 
-  @media (min-width:820px) {
-    .stage { grid-template-columns:1fr 1.15fr; gap:24px; }
-    .say { align-self:center; padding-block:40px; }
-    figure { margin:0; }
-    figcaption { border-radius:0; }
-    .cols { display:grid; grid-template-columns:1fr 1fr; column-gap:56px; }
+  /* Ώρες: οριζόντια κύλιση */
+  .strip { display:flex; overflow-x:auto; gap:4px; margin-top:12px; padding-block:12px 4px; border-top:.5px solid var(--hair);
+           scrollbar-width:none; scroll-snap-type:x proximity; }
+  .strip::-webkit-scrollbar { display:none; }
+  .hr { flex:0 0 46px; text-align:center; scroll-snap-align:start; font-size:.82rem; font-variant-numeric:tabular-nums; }
+  .hr .col { height:76px; width:8px; margin:8px auto; border-radius:8px; background:rgba(255,255,255,.14); position:relative; overflow:hidden; }
+  .hr i, .hr b { position:absolute; left:0; right:0; bottom:0; border-radius:8px; }
+  .hr i { background:rgba(127,212,255,.4); } .hr b { background:var(--rainc); }
+  .hr b.y { background:var(--y); } .hr b.r { background:var(--r); }
+  .hr strong { font-weight:600; }
+
+  ul.days { list-style:none; margin-top:8px; }
+  .days li { display:grid; grid-template-columns:5.4rem 14px 1fr 3.4rem; gap:12px; align-items:center;
+             padding-block:11px; border-top:.5px solid var(--hair); font-variant-numeric:tabular-nums; }
+  .days .d { font-weight:600; white-space:nowrap; }
+  .pip { display:inline-block; width:11px; height:11px; border-radius:50%; background:var(--c); }
+  .meter { height:6px; border-radius:6px; background:rgba(0,0,0,.22); overflow:hidden; }
+  .meter i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#64d2ff,#0a84ff); }
+  .days .mm { text-align:right; font-size:.95rem; }
+  .far { opacity:.7; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; }
+  .legend .pip { margin-right:6px; width:9px; height:9px; }
+
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-variant-numeric:tabular-nums; }
+  td, th { padding:11px 0; border-top:.5px solid var(--hair); text-align:right; }
+  th { font-weight:500; font-size:.86rem; color:var(--soft); }
+  td:first-child, th:first-child { text-align:left; }
+  td { font-size:1.5rem; font-weight:500; } td:first-child { font-size:1rem; font-weight:600; }
+
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .duo > div { background:rgba(255,255,255,.11); border-radius:16px; padding:14px; }
+  .duo h3 { font-size:.86rem; font-weight:600; color:var(--soft); line-height:1.3; }
+  .duo .big { display:block; font-size:3rem; font-weight:300; letter-spacing:-.04em; line-height:1.15; }
+  .badge { display:inline-block; margin-top:8px; background:var(--c); color:var(--on); border-radius:980px; padding:2px 12px; font-weight:600; font-size:.82rem; }
+  #compare td { font-size:1rem; } #compare td:not(:first-child), #compare th:not(:first-child) { width:30%; }
+  #compare .pip { margin-right:8px; width:9px; height:9px; }
+
+  .btn { display:inline-block; background:#fff; color:#06223f; font-weight:600; text-decoration:none;
+         padding:11px 22px; border-radius:980px; margin-block:12px 4px; transition:transform .2s; }
+  .btn:active { transform:scale(.97); }
+  .switch { display:flex; background:rgba(0,0,0,.24); border-radius:11px; padding:3px; margin-top:12px; }
+  .switch button { flex:1; font:inherit; font-size:.9rem; font-weight:600; color:#fff; background:none; border:0; border-radius:9px; padding:7px; cursor:pointer; }
+  .switch button[aria-pressed="true"] { background:#fff; color:#06223f; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  #pmap { position:relative; aspect-ratio:4/3; overflow:hidden; border-radius:14px; margin-block:12px 8px; background:#cfe0ea; }
+  #pbase img, #prain { position:absolute; max-width:none; }
+  #pbase img { filter:saturate(.6); }
+  #prain { opacity:.8; filter:url(#nogrey); }
+  #ppin { position:absolute; left:50%; top:50%; width:14px; height:14px; margin:-7px; border-radius:50%; background:#0a84ff;
+          border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.5); }
+  #pscale { display:block; width:100%; max-width:300px; border-radius:4px; }
+  #pslide { width:100%; margin-top:12px; accent-color:#fff; }
+  iframe { display:block; width:100%; height:320px; border:0; border-radius:14px; margin-block:12px; }
+  #windy { height:420px; }
+  footer { text-align:center; padding-block:16px 40px; }
+  :focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  @media (min-width:760px) {
+    .cols { display:grid; grid-template-columns:1fr 1fr; column-gap:12px; }
     .wide { grid-column:1 / -1; }
   }
+  @media (prefers-reduced-transparency: reduce) { .card { background:rgba(10,30,55,.85); backdrop-filter:none; } }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <header id="hero" class="lu">
   <div class="wrap">
-    <div class="top"><h1><strong>Θα μπει νερό;</strong></h1><span>Δήμος Πολυγύρου, Χαλκιδική</span></div>
-    <div class="stage">
-      <div class="say" aria-live="polite">
-        <p>Τώρα και για τις επόμενες 24 ώρες</p>
-        <strong id="verdict">Φορτώνει</strong>
-        <p id="why">Παίρνω τις προγνώσεις.</p>
-        <p id="next" hidden></p>
-      </div>
-      <figure>
-        <svg id="scene" viewBox="0 0 400 270" role="img" aria-label="Σχέδιο: μισοϋπόγειο σπίτι, βόθρος με τρύπα και το νερό του εδάφους">
-          <g id="drops"></g>
-          <path d="M0 122H400V270H0Z" fill="var(--soil)"/>
-          <path d="M0 214Q100 204 200 216T400 212V270H0Z" fill="var(--soil2)"/>
-          <path d="M0 122H45M195 122H400" stroke="#5d8a4a" stroke-width="6"/>
-          <path d="M45 62H195V188H45Z" fill="var(--wall)"/>
-          <path d="M51 128H189V182H51Z" fill="var(--cellar)"/>
-          <path d="M32 66L120 18L208 66Z" fill="var(--roof)"/>
-          <path d="M66 78h26v26H66zM146 78h26v26h-26z" fill="#ffd873"/>
-          <path d="M108 122V80h24v42" fill="var(--cellar)"/>
-          <path d="M45 122H195" stroke="var(--soil2)" stroke-width="4"/>
-          <path d="M189 162H262" stroke="#6d7c84" stroke-width="7"/>
-          <path d="M262 146H356V218H262Z" fill="var(--cellar)"/>
-          <path d="M262 195V146H356V218H262V207" fill="none" stroke="#c9d1d4" stroke-width="6"/>
-          <path d="M300 146v-30h18v30" fill="#c9d1d4"/>
-          <g id="water" style="transform:translateY(60px)">
-            <svg x="0" y="0" width="400" height="270" overflow="visible">
-              <path id="wave" d="M0 190q20 -6 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V360H0Z" fill="var(--water)" opacity=".55"/>
-            </svg>
-          </g>
-          <path id="flood" d="M51 171H189V182H51Z" fill="#8a6a2f" opacity="0"/>
-        </svg>
-        <figcaption>Σχέδιο, όχι μέτρηση: το νερό ανεβαίνει όσο η βροχή πλησιάζει τα όρια.</figcaption>
-      </figure>
+    <div class="top"><h1>Θα μπει νερό;</h1><span>Κιουρκτσόγλου, Χαλκιδική</span></div>
+    <div class="say" aria-live="polite">
+      <p>Τώρα και για τις επόμενες 24 ώρες</p>
+      <strong id="verdict">Φορτώνει</strong>
+      <p id="why">Παίρνω τις προγνώσεις.</p>
+      <p id="next" hidden></p>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <div class="cols">
-    <section class="wide">
-      <h2>Ώρα με την ώρα</h2>
+    <section class="card wide">
+      <h2>Ζωντανά: τι βρέχει τώρα</h2>
+      <p>Ο σταθμός <strong>IVASSI22 (Λακκιά)</strong>, περίπου 7 χλμ. δυτικά από το σπίτι, μετράει τη βροχή αυτή τη στιγμή.</p>
+      <a class="btn" href="https://www.wunderground.com/dashboard/pws/IVASSI22" target="_blank" rel="noopener">Δες τη ζωντανή μέτρηση στο Weather Underground</a>
+      <p class="soft">Οι αριθμοί του σταθμού ανοίγουν στη δική του σελίδα: δεν επιτρέπεται να τους αντιγράψουμε εδώ χωρίς άδεια. Στη σελίδα αυτή κοίτα το «Precipitation».</p>
+    </section>
+    <section class="card wide">
+      <h2>ECMWF και ICON</h2>
+      <p class="soft">Ευρωπαϊκό και γερμανικό μοντέλο. Η πιο δυνατή βροχή, σε χιλιοστά ανά 3 ώρες.</p>
+      <div class="duo" id="duo"></div>
+      <table id="compare"></table>
+      <small>Η μεγάλη ένδειξη στην κορυφή λαμβάνει υπόψη και άλλα τέσσερα μοντέλα, γι' αυτό μπορεί να είναι πιο αυστηρή.</small>
+    </section>
+    <section class="card wide">
+      <h2>Βροχή ανά 3 ώρες</h2>
       <p id="peak" class="soft"></p>
       <div id="hours"></div>
-      <p class="key soft"><span>Τυπική πρόβλεψη</span><span>Το πιο βροχερό μοντέλο</span></p>
+      <p class="soft">Κάθε στήλη δείχνει τη βροχή των 3 ωρών ως εκείνη την ώρα. Σύρε για τις επόμενες 48 ώρες. Έντονο: τυπική πρόβλεψη. Αχνό: το πιο βροχερό μοντέλο. Τιμές σε χιλιοστά.</p>
       <p class="soft">Οι ξαφνικές καταιγίδες προβλέπονται δύσκολα. Αν η ΕΜΥ προειδοποιεί για καταιγίδα, πρόσεχε ακόμη κι αν εδώ είναι πράσινο.</p>
     </section>
-    <section>
+    <section class="card">
       <h2>Οι επόμενες 7 ημέρες</h2>
+      <p class="soft">Η πιο δυνατή βροχή κάθε ημέρας, σε χιλιοστά ανά 3 ώρες.</p>
+      <p class="soft legend"><span><span class="pip l0"></span>Ήρεμα</span><span><span class="pip l1"></span>Προσοχή</span><span><span class="pip l2"></span>Κίνδυνος</span></p>
       <ul class="days" id="days"></ul>
-      <small>Οι πρώτες 3 ημέρες είναι πιο αξιόπιστες. Οι πιο μακρινές μπορεί να αλλάξουν. Η προειδοποίηση μένει και μετά τη βροχή, όσο το έδαφος είναι βρεγμένο.</small>
+      <small>Οι πρώτες 3 ημέρες είναι πιο αξιόπιστες. Οι πιο μακρινές μπορεί να αλλάξουν.</small>
     </section>
-    <section>
-      <h2>Πόση βροχή, σε χιλιοστά</h2>
-      <table id="rain"></table>
-      <small>Εκτίμηση από μοντέλα καιρού, όχι μέτρηση από βροχόμετρο στην περιοχή.</small>
+    <section class="card wide">
+      <h2>Meteothes: ο χάρτης της πρόγνωσης</h2>
+      <p class="soft">Το meteothes δείχνει για πρόγνωση τον χάρτη του Windy. Εδώ είναι ο ίδιος χάρτης, κεντραρισμένος στην περιοχή σου. Πάτα το βέλος για να δεις τις επόμενες ημέρες.</p>
+      <div class="switch" role="group" aria-label="Μοντέλο χάρτη">
+        <button type="button" data-model="ecmwf" aria-pressed="true">ECMWF</button>
+        <button type="button" data-model="icon" aria-pressed="false">ICON</button>
+      </div>
+      <iframe id="windy" title="Χάρτης βροχής Windy" loading="lazy"></iframe>
+      <small><a href="https://www.meteothes.gr/wxweather.php" target="_blank" rel="noopener">Άνοιγμα της σελίδας του meteothes</a></small>
     </section>
-    <section class="wide">
-      <h2>Πού ψάχνουμε τη βροχή</h2>
-      <iframe title="Χάρτης του σημείου πρόγνωσης" loading="lazy"
-      src="https://www.openstreetmap.org/export/embed.html?bbox=23.06,40.43,23.29,40.53&amp;layer=mapnik&amp;marker=40.48,23.16"></iframe>
-    <p>Η πινέζα δείχνει το σημείο για το οποίο ζητάμε πρόγνωση: <strong>Κιουρκτσόγλου, Δήμος Πολυγύρου</strong>.</p>
-    <small>Κάθε μοντέλο υπολογίζει τη βροχή σε δικό του πλέγμα. Τα σημεία που χρησιμοποιούνται εδώ απέχουν περίπου 4–8 χλμ. από την πινέζα.
-    <a href="https://www.openstreetmap.org/?mlat=40.48&amp;mlon=23.16#map=13/40.48/23.16" target="_blank" rel="noopener">Άνοιγμα μεγάλου χάρτη</a></small>
-  </section>
+    <section class="card wide">
+      <h2>Ποσειδών (ΕΛΚΕΘΕ): χάρτης βροχής</h2>
+      <p class="soft" id="ptime" aria-live="polite">Φορτώνει ο χάρτης.</p>
+      <div id="pmap" role="img" aria-label="Χάρτης βροχόπτωσης του Ποσειδώνα γύρω από το σπίτι">
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+          <!-- Κάνει διάφανο το γκρι: μένει μόνο ό,τι έχει χρώμα (βροχή). -->
+          <filter id="nogrey" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feColorMatrix in="SourceGraphic" result="a" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 -5 0 0"/>
+            <feColorMatrix in="SourceGraphic" result="b" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 5 0 0 0"/>
+            <feColorMatrix in="SourceGraphic" result="c" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -5 5 0 0"/>
+            <feComposite in="a" in2="b" operator="arithmetic" k2="1" k3="1" result="ab"/>
+            <feComposite in="ab" in2="c" operator="arithmetic" k2="1" k3="1" result="mask"/>
+            <feComposite in="SourceGraphic" in2="mask" operator="in"/>
+          </filter>
+        </svg><div id="pbase"></div><img id="prain" alt=""><span id="ppin"></span>
+      </div>
+      <img id="pscale" src="https://poseidon.hcmr.gr/poseidon-map/scales/rain_0.png" alt="Κλίμακα: χιλιοστά βροχής ανά 3 ώρες, από 0,2 έως 40">
+      <input type="range" id="pslide" min="0" max="23" value="0" aria-label="Ώρα πρόγνωσης">
+      <small>Η κουκκίδα είναι το σπίτι. Πρόγνωση βροχής: © ΕΛΚΕΘΕ, Σύστημα Ποσειδών, με άδεια. Υπόβαθρο: © συνεισφέροντες του OpenStreetMap.
+      <a href="https://poseidon.hcmr.gr/el/map?model=meteo&amp;param=rain&amp;coords=40.48,23.16,9" target="_blank" rel="noopener">Ολόκληρος ο χάρτης</a></small>
+    </section>
   </div>
   <footer><small>Δεδομένα: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (ECMWF, DWD ICON, NOAA GFS, Météo-France, UK Met Office, Environment Canada).</small></footer>
 </main>
 
 <script src="risk.js"></script>
 <script>
-const MODELS = ['ecmwf_ifs025','icon_seamless','gfs_seamless','meteofrance_seamless','ukmo_seamless','gem_seamless'];
+const MODELS = ['ecmwf_ifs','icon_seamless','gfs_seamless','meteofrance_seamless','ukmo_seamless','gem_seamless'];
 const URL_ = 'https://api.open-meteo.com/v1/forecast?latitude=40.48&longitude=23.16&hourly=precipitation' +
-  '&models=' + MODELS.join(',') + '&past_days=14&forecast_days=8&timezone=Europe%2FAthens';
+  '&models=' + MODELS.join(',') + '&past_days=2&forecast_days=8&timezone=Europe%2FAthens';
 const LEVELS = {
   0: { cls:'l0', icon:'✓', word:'Μην ανησυχείς', short:'Ήρεμα' },
   1: { cls:'l1', icon:'!', word:'Έχε τον νου σου', short:'Προσοχή' },
@@ -193,7 +210,7 @@ const STALE_MS = 3 * 3600e3;
 let data = null, fetchedAt = 0;
 const $ = id => document.getElementById(id);
 const info = level => LEVELS[level === null ? 'u' : level];
-const mm = v => v === null ? '–' : Math.round(v);
+const mm = v => v === null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
 
 function athensHour() {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Athens', year:'numeric',
@@ -207,10 +224,10 @@ function dayName(date, i) {
 }
 function reason(r) {
   if (r.level === null) return 'Δεν υπάρχουν αρκετά δεδομένα. Δες την ΕΜΥ και τον ουρανό.';
-  const span = { 1:'μία ώρα', 3:'3 ώρες', 6:'6 ώρες', 24:'ένα 24ωρο', 72:'ένα 3ήμερο', 168:'μία εβδομάδα' }[r.worst.hours];
-  let text = r.level === 0 ? 'Η βροχή είναι κάτω από τα όρια.'
-    : `Περίπου ${mm(r.worst.mm)} χιλιοστά βροχής σε ${span}.`;
-  if (r.level > 0 && r.worst.hours <= 6) {
+  const span = '3 ώρες';
+  let text = r.level === 0 ? `Το πολύ ${mm(r.worst.mm)} χιλιοστά σε 3 ώρες. Κίτρινο από 12, κόκκινο από 16.`
+    : '';
+  if (r.level > 0) {
     const t = data.hourly.time[r.worst.index];
     text = `Δυνατή βροχή: περίπου ${mm(r.worst.mm)} χιλιοστά σε ${span}, ως τις ${t.slice(11, 16)} (${t.slice(8, 10)}/${t.slice(5, 7)}).`;
   }
@@ -218,41 +235,112 @@ function reason(r) {
   return text;
 }
 
-// Το νερό στο σχέδιο: όσο πιο κοντά στα όρια, τόσο πιο ψηλά.
-function drawScene(level, ratio) {
-  const top = level === null ? 260 : level === 2 ? 170 : level === 1 ? 196 : 244 - 36 * Math.min(ratio, 1);
-  $('water').style.transform = `translateY(${top - 190}px)`;
-  $('water').style.opacity = level === null ? 0 : 1;
-  $('flood').setAttribute('opacity', level === 2 ? '.95' : '0');
-  const count = level === 2 ? 80 : level === 1 ? 42 : level === 0 && ratio > .05 ? 14 : 0;
-  if ($('drops').childElementCount !== count) {
-    $('drops').innerHTML = Array.from({ length: count }, (_, i) => {
-      const x = (i * 149) % 400, y = (i * 67) % 120;
-      return `<line x1="${x}" y1="${y}" x2="${x - 3}" y2="${y + 11}" style="animation-duration:${.8 + (i % 5) * .12}s;animation-delay:-${(i % 9) * .13}s"/>`;
-    }).join('');
-  }
-}
 function drawHours(models, now) {
   const hours = [];
   for (let i = now + 1; i <= now + 48 && i < data.hourly.time.length; i++) {
-    const v = Object.values(models).map(s => s[i]).filter(x => x !== null && x !== undefined).sort((a, b) => a - b);
-    hours.push({ t: data.hourly.time[i], mid: v.length ? v[Math.floor(v.length / 2)] : 0, top: v.length ? v[v.length - 1] : 0 });
+    const v = Object.values(models).map(s => Risk.windowSum(s, i, 3)).filter(x => x !== null).sort((a, b) => a - b);
+    hours.push({ t: data.hourly.time[i], mid: v.length ? v[Math.floor(v.length / 2)] : null, top: v.length ? v[v.length - 1] : null });
   }
   const limit = Risk.CONFIG.windows[0];
-  const scale = Math.max(limit.red * 1.15, ...hours.map(h => h.top));
-  const pct = v => (v / scale * 100).toFixed(1) + '%';
+  const scale = Math.max(limit.red, ...hours.map(h => h.top || 0));
+  const pct = v => ((v || 0) / scale * 100).toFixed(1) + '%';
+  const num = v => v === null ? '–' : v < .05 ? '0' : v.toFixed(1).replace('.', ',');
   const peak = hours.reduce((a, h) => h.top > a.top ? h : a, hours[0]);
   $('peak').textContent = !peak || peak.top < .5 ? 'Δεν αναμένεται βροχή τις επόμενες 48 ώρες.'
-    : `Πιο δυνατή ώρα: ως τις ${peak.t.slice(11, 16)} (${peak.t.slice(8, 10)}/${peak.t.slice(5, 7)}), έως ${peak.top.toFixed(1).replace('.', ',')} χιλιοστά.`;
-  $('hours').innerHTML = `<div class="chart" role="img" aria-label="Βροχή ανά ώρα για 48 ώρες">
-    ${[limit.yellow, limit.red].map((v, i) => `<div class="rule" style="bottom:${pct(v)}"><span>${i ? 'κόκκινο' : 'κίτρινο'} ${v} mm</span></div>`).join('')}
-    <div class="bars">${hours.map(h => `<div class="bar" title="${h.t.slice(11, 16)}: ${h.mid} – ${h.top} mm"><i style="height:${pct(h.top)}"></i><b class="${h.mid >= limit.red ? 'r' : h.mid >= limit.yellow ? 'y' : ''}" style="height:${pct(h.mid)}"></b></div>`).join('')}</div>
-  </div><div class="axis">${hours.filter((_, i) => i % 8 === 0).map(h => `<span>${h.t.slice(11, 16)}</span>`).join('')}</div>`;
+    : `Πιο δυνατό τρίωρο: ως τις ${peak.t.slice(11, 16)} (${peak.t.slice(8, 10)}/${peak.t.slice(5, 7)}), έως ${num(peak.top)} χιλιοστά.`;
+  $('hours').innerHTML = `<div class="strip" tabindex="0" role="group" aria-label="Βροχή ανά ώρα για 48 ώρες">${hours.map(h => `
+    <div class="hr"><span>${h.t.slice(11, 13) === '00' ? h.t.slice(8, 10) + '/' + h.t.slice(5, 7) : h.t.slice(11, 16)}</span>
+      <div class="col"><i style="height:${pct(h.top)}"></i><b class="${h.mid >= limit.red ? 'r' : h.mid >= limit.yellow ? 'y' : ''}" style="height:${pct(h.mid)}"></b></div>
+      <strong>${num(h.mid)}</strong></div>`).join('')}</div>`;
 }
 
-function setHero(level, word, why, ratio = 0) {
+// ECMWF και ICON χωριστά, όπως τα κοιτάζει και η ίδια.
+const HERS = [['ecmwf_ifs', 'ECMWF'], ['icon_seamless', 'ICON']];
+function drawSources(models, now, days) {
+  const one = v => v === null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+  $('duo').innerHTML = HERS.map(([id, name]) => {
+    const s = models[id] || [];
+    const r = Risk.assess(s, now, now + 24);
+    const level = r ? r.level : null;
+    const next = Risk.strongest(s, now, now + 24);
+    const at = r ? data.hourly.time[r.worst.index] : null;
+    const when = !at ? 'Δεν υπάρχουν δεδομένα.' : next < .1 ? 'Χωρίς βροχή.' : `Ως τις ${at.slice(11, 16)} (${at.slice(8, 10)}/${at.slice(5, 7)}).`;
+    return `<div class="${info(level).cls}"><h3>${name}, πιο δυνατό τρίωρο σε 24 ώρες</h3><span class="big">${one(next)}</span>
+      <p class="soft">${when}</p><span class="badge ${info(level).cls}">${info(level).short}</span></div>`;
+  }).join('');
+  $('compare').innerHTML = '<tr><th>Ημέρα</th><th>ECMWF</th><th>ICON</th></tr>' + days.map((d, i) =>
+    `<tr><td>${dayName(d.date, i)}</td>${HERS.map(([id]) => {
+      const s = models[id] || [];
+      const r = Risk.assess(s, d.from, d.end);
+      const level = r ? r.level : null;
+      const sum = Risk.strongest(s, d.from, d.end);
+      return `<td><span class="pip ${info(level).cls}" role="img" aria-label="${info(level).short}"></span>${one(sum)}</td>`;
+    }).join('')}</tr>`).join('');
+}
+
+function showMap(model) {
+  $('windy').src = 'https://embed.windy.com/embed2.html?lat=40.48&lon=23.16&detailLat=40.48&detailLon=23.16&zoom=8&level=surface' +
+    '&overlay=rain&product=' + model + '&marker=true&calendar=now&type=map&location=coordinates&metricWind=default&metricTemp=%C2%B0C';
+  document.querySelectorAll('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.model === model));
+}
+document.querySelectorAll('.switch button').forEach(b => b.addEventListener('click', () => showMap(b.dataset.model)));
+showMap('ecmwf');
+
+// Ποσειδών: οι εικόνες βροχής του, πάνω σε χάρτη γύρω από το σπίτι (Web Mercator).
+const P = 'https://poseidon.hcmr.gr/poseidon-map/data/METEO/';
+const mx = lon => (lon + 180) / 360;
+const my = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2;
+const view = { w: 7 / 360 };
+view.h = view.w * 3 / 4; view.x = mx(23.16) - view.w / 2; view.y = my(40.48) - view.h / 2;
+const place = (el, x0, y0, x1, y1) => Object.assign(el.style, {
+  left: (x0 - view.x) / view.w * 100 + '%', top: (y0 - view.y) / view.h * 100 + '%',
+  width: (x1 - x0) / view.w * 100 + '%', height: (y1 - y0) / view.h * 100 + '%' });
+
+for (let n = 64, x = Math.floor(view.x * n); x <= Math.floor((view.x + view.w) * n); x++) {
+  for (let y = Math.floor(view.y * n); y <= Math.floor((view.y + view.h) * n); y++) {
+    const tile = new Image();
+    tile.alt = '';
+    tile.referrerPolicy = 'strict-origin-when-cross-origin';
+    tile.src = `https://tile.openstreetmap.org/6/${x}/${y}.png`;
+    place(tile, x / n, y / n, (x + 1) / n, (y + 1) / n);
+    $('pbase').append(tile);
+  }
+}
+place($('prain'), mx(-5.625), my(52.48278022207821), mx(45), my(27.059125784374054));
+
+let pRun = null, pFirst = 0;
+const day = t => new Date(t).toISOString().slice(0, 10);
+const rainUrl = (run, t) => `${P}F_${run}/${day(t)}/rain_${new Date(t).toISOString().slice(11, 13)}00Z.webp`;
+const exists = url => new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = url; });
+
+function showRain() {
+  if (!pRun) return;
+  const t = pFirst + $('pslide').value * 3 * 3600e3;
+  const label = new Date(t).toLocaleString('el-GR', { timeZone:'Europe/Athens', weekday:'long', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
+  const img = $('prain');
+  img.onload = () => { img.hidden = false; $('ptime').textContent = 'Πρόγνωση για ' + label + ' · σύρε τη μπάρα για αργότερα'; };
+  img.onerror = () => { img.hidden = true; $('ptime').textContent = 'Δεν υπάρχει χάρτης για ' + label + '.'; };
+  img.src = rainUrl(pRun, t);
+}
+async function loadRain() {
+  pFirst = Math.floor(Date.now() / (3 * 3600e3)) * 3 * 3600e3;
+  pRun = null;
+  // Η πιο πρόσφατη διαθέσιμη πρόγνωση: σημερινή, αλλιώς των δύο προηγούμενων ημερών.
+  for (let back = 0; back < 3 && !pRun; back++) {
+    const run = day(Date.now() - back * 86400e3);
+    if (await exists(rainUrl(run, pFirst))) pRun = run;
+  }
+  if (pRun) return showRain();
+  $('prain').hidden = true;
+  $('ptime').textContent = 'Ο χάρτης βροχής του Ποσειδώνα δεν είναι διαθέσιμος τώρα.';
+}
+$('pslide').addEventListener('input', showRain);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadRain(); });
+loadRain();
+
+function setHero(level, word, why) {
   $('hero').className = info(level).cls;
-  drawScene(level, ratio);
+  document.body.className = info(level).cls;
   $('verdict').innerHTML = '<span class="dot" aria-hidden="true"></span>';
   $('verdict').append(word || info(level).word);
   $('why').textContent = why;
@@ -261,7 +349,8 @@ function showUnknown(why) {
   setHero(null, null, why);
   $('next').hidden = true;
   $('days').textContent = '';
-  $('rain').textContent = '';
+  $('duo').textContent = '';
+  $('compare').textContent = '';
   $('hours').textContent = '';
   $('peak').textContent = '';
 }
@@ -283,7 +372,7 @@ function render() {
     const date = time[i].slice(0, 10);
     let end = i;
     while (end + 1 < time.length && time[end + 1].startsWith(date)) end++;
-    days.push({ date, r: Risk.combine(models, i, end), rain: Risk.total(models, end - 23, end) });
+    days.push({ date, from: i, end, r: Risk.combine(models, i, end), rain: Risk.typical(models, i, end) });
     i = end + 1;
   }
 
@@ -302,22 +391,18 @@ function render() {
   }
   $('next').hidden = !worst;
   $('next').className = 'badge ' + (worst ? info(worst.level).cls : '');
-  const w = soon.worst && Risk.CONFIG.windows.find(x => x.hours === soon.worst.hours);
-  setHero(soon.level, word, why, w ? soon.worst.mm / w.yellow : 0);
+  setHero(soon.level, word, why);
   drawHours(models, now);
+  drawSources(models, now, days);
 
-  const most = Math.max(Risk.CONFIG.windows[3].red, ...days.map(d => d.rain || 0));
+  const most = Math.max(Risk.CONFIG.windows[0].red, ...days.map(d => d.rain || 0));
   $('days').innerHTML = days.map((d, i) => `
     <li class="${i > 2 ? 'far' : ''}">
       <span class="d">${dayName(d.date, i)}</span>
-      <span class="meter"><i style="width:${((d.rain || 0) / most * 70).toFixed(0)}%"></i>${mm(d.rain)} mm${d.r.disagree ? ', αβέβαιο' : ''}</span>
-      <span class="badge ${info(d.r.level).cls}">${info(d.r.level).short}</span>
+      <span class="pip ${info(d.r.level).cls}" role="img" aria-label="${info(d.r.level).short}${d.r.disagree ? ', αβέβαιο' : ''}"></span>
+      <span class="meter"><i style="width:${((d.rain || 0) / most * 100).toFixed(0)}%"></i></span>
+      <span class="mm">${mm(d.rain)} mm</span>
     </li>`).join('');
-
-  const rows = [['24 ώρες', 24], ['3 ημέρες', 72], ['7 ημέρες', 168]].map(([label, h]) =>
-    `<tr><td>${label}</td><td>${mm(Risk.total(models, now - h + 1, now))}</td>
-     <td>${mm(Risk.total(models, now + 1, now + h))}</td></tr>`);
-  $('rain').innerHTML = '<tr><th>Διάστημα</th><th>Έπεσε ήδη</th><th>Αναμένεται</th></tr>' + rows.join('');
 
 }
 
