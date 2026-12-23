@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#4d5a66">
 <meta name="apple-mobile-web-app-title" content="Νερό;">
-<title>Θα μπει νερό;</title>
+<title>Θα μείνει νερό;</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Extra+Condensed:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <style>
-  /* Πινακίδα στάθμης νερού: εμαγιέ, μαύρες διαβαθμίσεις, κίτρινο από 12, κόκκινο από 16. */
+  /* Πινακίδα στάθμης: εμαγιέ, μαύρες διαβαθμίσεις, χοντρή γραμμή εδάφους. */
   :root { --paper:#eef2f1; --ink:#0d1c26; --dim:#4f616d; --rule:#0d1c26; --faint:rgba(13,28,38,.16);
     --g:#0c6b4c; --y:#ffc400; --r:#c5161d; --u:#4d5a66; --water:#1673c9; --water2:#8cc6ef; --temp:#c2570c; --press:#3f7d62;
     --cond:"Sofia Sans Extra Condensed","Arial Narrow","Roboto Condensed","HelveticaNeue-CondensedBold",sans-serif; }
@@ -28,40 +28,50 @@
   :focus-visible { outline:3px solid currentColor; outline-offset:3px; }
 
   /* Πάνω μέρος: όλη η οθόνη παίρνει το χρώμα της κατάστασης */
-  #hero { background:var(--c); color:var(--on); transition:background-color .5s; }
+  #hero { background:var(--c); color:var(--on); }
   .top { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:baseline;
          padding-block:max(14px,env(safe-area-inset-top)) 12px; border-bottom:3px solid currentColor; }
   .top h1 { font:900 1.7rem/1 var(--cond); }
   .top span { font-weight:600; font-size:.95rem; }
-  .stage { display:grid; grid-template-columns:minmax(0,1fr) 112px; gap:18px; padding-block:22px 28px; }
+  .top span { font-weight:600; font-size:.95rem; }
+  .stage { display:grid; grid-template-columns:minmax(0,1fr); gap:22px; padding-block:20px 26px; }
   .say { display:flex; flex-direction:column; align-items:flex-start; }
   .when { font-weight:700; margin-bottom:10px; }
-  #verdict { display:block; font:900 clamp(3rem,15vw,9rem)/.88 var(--cond); margin-bottom:18px; align-self:stretch; }
-  #why { max-width:32ch; font-size:1.15rem; font-weight:600; line-height:1.4; }
+  #verdict { display:block; font:900 clamp(3rem,15vw,6.6rem)/.9 var(--cond); margin-bottom:16px; align-self:stretch; }
+  #why { max-width:36ch; font-size:1.15rem; font-weight:600; line-height:1.4; }
   #next { margin-top:16px; border:3px solid currentColor; padding:6px 12px; font-weight:700; }
   #next.l1 { background:var(--y); color:#141000; border-color:#141000; }
   #next.l2 { background:var(--r); color:#fff; border-color:#fff; }
   #next[hidden] { display:none; }
 
-  /* Ο μετρητής */
-  #gauge { display:flex; flex-direction:column; }
-  .board { position:relative; flex:1; min-height:330px; background:#fbfdfc; color:#0d1c26; border:3px solid #0d1c26; border-radius:6px; }
-  .scale { position:absolute; inset:14px 0; }
-  .tube { position:absolute; top:0; bottom:0; left:38px; right:8px; background:#e3ebee; overflow:hidden; }
-  .zone { position:absolute; left:0; right:0; }
-  #zy { background:#ffdf66; } #zr { background:#ef7d80; }
-  #water { position:absolute; left:0; right:0; bottom:0; height:0; background:rgba(22,115,201,.9); transition:height 1.4s cubic-bezier(.3,.8,.3,1); }
-  #water::before { content:""; position:absolute; left:0; width:200%; bottom:100%; height:8px; animation:wave 3.2s linear infinite;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8'%3E%3Cpath d='M0 4Q8 -1 16 4T32 4V8H0Z' fill='%231673c9' fill-opacity='.9'/%3E%3C/svg%3E") repeat-x; }
-  @keyframes wave { to { transform:translateX(-32px); } }
-  .dry #water::before { display:none; }
-  #wet { position:absolute; left:0; right:0; border-top:3px dashed #0d1c26; transition:bottom 1.4s; }
-  .ticks span { position:absolute; left:0; width:38px; padding-right:12px; text-align:right; font:700 1.05rem/1 var(--cond); transform:translateY(50%); }
-  .ticks span::after { content:""; position:absolute; right:0; top:50%; width:9px; border-top:2px solid; }
-  .ticks span.minor::after { width:5px; }
-  #gauge figcaption { padding-top:8px; text-align:center; line-height:1.2; }
-  #gval { display:block; font:900 2.9rem/1 var(--cond); }
-  #gauge figcaption span { display:block; font-size:.8rem; font-weight:600; }
+  /* Οι τρεις στήλες χώματος, σε κοινή κλίμακα */
+  #columns { min-width:0; }
+  .plate { background:#fbfdfc; color:#0d1c26; border:3px solid #0d1c26; border-radius:6px; padding:8px 6px 10px 2px; }
+  .cols { display:grid; grid-template-columns:30px repeat(3,minmax(0,1fr)); column-gap:6px; row-gap:2px; text-align:center; }
+  .cols h3 { font:900 1.25rem/1.1 var(--cond); border-bottom:5px solid var(--src); padding-bottom:3px; }
+  .cols p { margin:0; font-size:.82rem; font-weight:600; line-height:1.15; align-self:end; }
+  .cols p b { display:block; font:900 1.9rem/1 var(--cond); font-variant-numeric:tabular-nums; }
+  .cols .badge { align-self:start; justify-self:center; font-size:.76rem; line-height:1.3; margin-top:4px; padding-inline:5px; }
+  .earth, .axis { position:relative; height:250px; }
+  .earth { overflow:hidden; }
+  .earth > * { position:absolute; left:0; right:0; }
+  .pool { background:#1673c9; }
+  .ground { border-top:6px solid #0d1c26; margin-bottom:-6px; z-index:1; }
+  .free { background:#f3ead9; }
+  .free i { position:absolute; left:0; right:0; bottom:0; background:repeating-linear-gradient(135deg,#1673c9 0 4px,#4d97d8 4px 8px); }
+  .soil { bottom:0; background:#7a5a40 radial-gradient(#5d422d 1.4px,transparent 1.6px) 0 0/9px 9px; }
+  .earth.none { background:repeating-linear-gradient(45deg,#e3ebee 0 8px,#fbfdfc 8px 16px); }
+  .axis span { position:absolute; right:0; transform:translateY(50%); font:700 .95rem/1 var(--cond); padding-right:7px; }
+  .axis span::after { content:""; position:absolute; right:0; top:50%; width:5px; border-top:2px solid; }
+  .legend { display:flex; flex-wrap:wrap; gap:3px 14px; margin-top:8px; font-size:.82rem; font-weight:600; }
+  .legend i { display:inline-block; width:14px; height:14px; margin-right:5px; vertical-align:-2px; border:2px solid #0d1c26; }
+  #columns figcaption { margin-top:8px; font-size:.86rem; font-weight:600; max-width:52ch; }
+  #becauses { list-style:none; margin-top:10px; }
+  #becauses li { border-top:2px solid currentColor; padding-block:6px; font-weight:600; line-height:1.35; }
+
+  /* Χρώμα και γραμμή κάθε πηγής, ίδια παντού */
+  .ecmwf { --src:#6d3fc4; } .icon { --src:#b4560a; } .poseidon { --src:#00897b; }
+  @media (prefers-color-scheme: dark) { main .ecmwf { --src:#9b7ae8; } main .icon { --src:#d9731f; } main .poseidon { --src:#1a9ea6; } }
 
   /* Ενότητες */
   main section { border-top:3px solid var(--rule); padding-block:14px 34px; min-width:0; }
@@ -74,42 +84,62 @@
   .big { display:block; font:900 5rem/.95 var(--cond); font-variant-numeric:tabular-nums; }
   .big em, td em { margin-right:4px; font:700 .3em "Sofia Sans",sans-serif; font-style:normal; margin-left:4px; }
 
+  h3.sub { font:700 1.4rem/1.05 var(--cond); margin:16px 0 4px; }
+  .lead { font-weight:700; font-size:1.1rem; max-width:52ch; }
+  .why-list { list-style:none; max-width:66ch; }
+  .why-list li { position:relative; padding:7px 0 7px 18px; border-bottom:1px solid var(--faint); }
+  .why-list li::before { content:""; position:absolute; left:0; top:.95em; width:9px; height:9px; background:var(--mark,var(--dim)); }
+  .why-list.wet { --mark:var(--water); } .why-list.dry { --mark:#7a5a40; }
+  .change { margin-top:16px; border:3px solid var(--rule); border-radius:6px; padding:10px 14px; max-width:66ch; }
+  .change strong { display:block; font:900 1.35rem/1.1 var(--cond); margin-bottom:4px; }
+
+  /* Τα βήματα */
+  .steps { list-style:none; counter-reset:step; }
+  .steps > li { counter-increment:step; border-top:1px solid var(--faint); padding-block:16px 8px; min-width:0; }
+  .steps > li:first-child { border-top:0; padding-top:4px; }
+  .steps h3 { font:900 1.5rem/1.1 var(--cond); margin-bottom:6px; }
+  .steps h3:not(.sub)::before { content:counter(step); display:inline-block; min-width:1.5em; margin-right:8px; text-align:center; background:var(--ink); color:var(--paper); border-radius:4px; }
+  .so { margin-top:10px; font-weight:700; max-width:62ch; border-left:6px solid var(--rule); padding-left:10px; }
+  table.facts { max-width:560px; margin-top:6px; }
+  table.facts th, table.facts td { padding:6px 0 6px 6px; }
+  table.facts td { font:700 1.25rem/1.15 var(--cond); vertical-align:top; }
+  table.facts th:first-child { padding-left:0; }
+  table.facts tbody th { font:700 .88rem/1.25 "Sofia Sans",system-ui,sans-serif; color:var(--dim); text-align:left; border-bottom:1px solid var(--faint); }
+  table.facts thead th span, .dayt th span { border-bottom:5px solid var(--src); padding-bottom:1px; }
+  table.facts td.words { font:600 .84rem/1.25 "Sofia Sans",system-ui,sans-serif; }
+
   #live { margin-bottom:10px; }
   #live.old { opacity:.55; }
   .reading { display:flex; flex-wrap:wrap; gap:4px 28px; align-items:flex-end; margin-bottom:8px; }
   .reading p { margin:0; } .reading .big { font-size:6rem; }
   .btn { display:inline-block; background:var(--ink); color:var(--paper); font-weight:700; text-decoration:none; padding:12px 20px; border-radius:6px; margin-top:12px; }
+  .rate { font-weight:700; }
 
-  /* Ώρες: στήλες με τα δύο όρια χαραγμένα πάνω τους */
-  .chart { position:relative; margin-block:14px 10px; }
-  .strip { display:flex; overflow-x:auto; gap:3px; padding-left:28px; scrollbar-width:thin; scroll-snap-type:x proximity; scroll-padding-left:28px; }
-  .hr { flex:0 0 42px; text-align:center; scroll-snap-align:start; font-size:.8rem; font-variant-numeric:tabular-nums; }
-  .hr strong { display:block; height:22px; font:700 1.1rem/22px var(--cond); }
-  .hr .col { height:170px; position:relative; border-bottom:3px solid var(--rule); }
-  .hr i, .hr b { position:absolute; left:8px; right:8px; bottom:0; }
-  .hr i { background:var(--water2); } .hr b { background:var(--water); }
-  .hr b.y { background:var(--y); } .hr b.r { background:var(--r); }
-  .hr > span { display:block; padding-block:4px 8px; font-weight:600; color:var(--dim); }
-  .limit { position:absolute; left:0; right:0; border-top:2px dashed; pointer-events:none; }
-  .limit span { position:absolute; left:0; top:-.75em; font:900 1rem/1.3 var(--cond); padding:0 4px; }
-  .limit.y { border-color:var(--y); } .limit.y span { background:var(--y); color:#141000; }
-  .limit.r { border-color:var(--r); } .limit.r span { background:var(--r); color:#fff; }
-  .limits { position:absolute; left:0; right:0; top:22px; height:167px; pointer-events:none; }
-
-  .duo { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:14px; }
-  .duo h3 { font:700 1.3rem/1 var(--cond); }
-  .bar { position:relative; height:14px; background:var(--faint); margin-block:8px; overflow:hidden; }
-  .bar i { position:absolute; inset:0 auto 0 0; background:var(--water); }
-  .bar b { position:absolute; top:0; bottom:0; width:3px; background:var(--y); } .bar b.r { background:var(--r); }
+  /* Διαγράμματα χώματος */
+  .graph { margin-top:10px; }
+  .graph.scroll { overflow-x:auto; }
+  .graph svg { display:block; font:600 11px "Sofia Sans",system-ui,sans-serif; fill:var(--ink); }
+  .keys i.zone-wet { height:12px; border:1px solid var(--water); background:color-mix(in srgb, var(--water) 20%, transparent); }
+  .keys i.zone-ground { border-color:var(--rule); }
+  .graph path.line { fill:none; stroke:var(--src); stroke-width:2.5; stroke-linejoin:round; }
+  .graph path.line.icon, .keys i.icon { stroke-dasharray:7 3; border-top-style:dashed; }
+  .graph path.line.poseidon, .keys i.poseidon { stroke-dasharray:2 3; border-top-style:dotted; }
+  .keys i.ecmwf, .keys i.icon, .keys i.poseidon { border-color:var(--src); }
+  #read7 { min-height:3em; }
+  .dayt { table-layout:fixed; }
+  .dayt th, .dayt td { text-align:center; padding:8px 2px; vertical-align:top; }
+  .dayt th:first-child, .dayt td:first-child { width:5.2rem; text-align:left; }
+  .dayt td { font:600 .8rem/1.2 "Sofia Sans",system-ui,sans-serif; }
+  .dayt td:first-child { font:700 .92rem "Sofia Sans",system-ui,sans-serif; }
+  .dayt .badge { display:inline-block; margin:0 0 3px; font-size:.8rem; }
+  .dayt small { margin:0; font-size:.76rem; line-height:1.2; }
+  .limits-list { padding-left:18px; max-width:62ch; }
 
   table { width:100%; border-collapse:collapse; margin-top:12px; font-variant-numeric:tabular-nums; }
   th { font:700 1.05rem var(--cond); color:var(--dim); text-align:right; padding:0 0 6px 8px; border-bottom:3px solid var(--rule); }
   td { text-align:right; padding:10px 0 10px 8px; border-bottom:1px solid var(--faint); font:900 1.7rem/1.1 var(--cond); }
   th:first-child, td:first-child { text-align:left; padding-left:0; }
   td:first-child { font:700 1rem "Sofia Sans",sans-serif; }
-  td .badge { display:block; width:max-content; margin-left:auto; font:700 .76rem/1.4 "Sofia Sans",sans-serif; margin-top:2px; padding-inline:6px; }
-  td.other span { display:inline-block; min-width:2.4em; padding:2px 6px; font-size:1.35rem; }
-  td.other span.l1, td.other span.l2 { background:var(--c); color:var(--on); }
   tr.far td { color:var(--dim); }
 
   .posday { overflow-x:auto; }
@@ -119,7 +149,6 @@
   #posday th:first-child { width:3.1rem; text-align:left; font-size:.78rem; color:var(--dim); }
   #posday tr.rain td { font:900 1.35rem/1 var(--cond); }
   #posday tr.rain span { display:inline-block; padding:1px 5px 2px; }
-  #posday tr.rain span.l1, #posday tr.rain span.l2 { background:var(--c); color:var(--on); }
   #posday .past { opacity:.45; }
   #posday svg { width:26px; height:26px; display:block; margin:auto; }
   .meteo { overflow-x:auto; margin-top:18px; }
@@ -142,13 +171,10 @@
   footer { border-top:3px solid var(--rule); padding-block:14px 40px; }
 
   @media (min-width:800px) {
-    .stage { grid-template-columns:minmax(0,1fr) 220px; gap:56px; padding-block:40px; }
-    .say { justify-content:center; }
-    .board { min-height:440px; }
-    .tube { left:52px; right:14px; } .ticks span { width:52px; }
+    .stage { grid-template-columns:minmax(0,1fr) 470px; gap:48px; padding-block:36px; align-items:start; }
+    .earth, .axis { height:300px; }
     .pair { display:grid; grid-template-columns:1fr 1fr; column-gap:40px; }
     .pair > section { border-top:3px solid var(--rule); }
-    main > .pair:first-child > section { border-top:0; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation:none !important; transition:none !important; } }
 </style>
@@ -156,61 +182,69 @@
 <body>
 <header id="hero" class="lu">
   <div class="wrap">
-    <div class="top"><h1>Θα μπει νερό;</h1><span>Κιουρκτσόγλου, Χαλκιδική</span></div>
+    <div class="top"><h1>Θα μείνει νερό;</h1><span>Κιουρκτσόγλου, Χαλκιδική</span></div>
     <div class="stage">
       <div class="say" aria-live="polite">
-        <p class="when">Τώρα και για τις επόμενες 24 ώρες</p>
+        <p class="when">Πάνω στο χώμα, τις επόμενες 48 ώρες</p>
         <strong id="verdict">Φορτώνει</strong>
         <p id="why">Παίρνω τις προγνώσεις.</p>
         <p id="next" hidden></p>
       </div>
-      <figure id="gauge" class="dry">
-        <div class="board" aria-hidden="true"><div class="scale">
-          <div class="tube"><div class="zone" id="zy"></div><div class="zone" id="zr"></div><div id="water"></div><div id="wet" hidden></div></div>
-          <div class="ticks" id="ticks"></div>
-        </div></div>
-        <figcaption><strong id="gval">?</strong><span>χιλιοστά σε 3 ώρες</span><span id="gsrc"></span><span id="gwet"></span></figcaption>
+      <figure id="columns">
+        <div class="plate"><div class="cols" id="cols"></div></div>
+        <div class="legend" aria-hidden="true"><span><i style="background:#1673c9"></i>νερό από βροχή</span><span><i style="background:#f3ead9"></i>άδειος χώρος</span><span><i style="background:#7a5a40"></i>ήδη γεμάτο χώμα</span></div>
+        <figcaption>Η χοντρή γραμμή είναι το έδαφος. Τα νούμερα είναι χιλιοστά (mm): 1 mm = 1 λίτρο νερό σε κάθε τετραγωνικό. Ένα μέρος της βροχής φεύγει προς τα κάτω όσο βρέχει, γι' αυτό το «μένει» δεν βγαίνει με απλή αφαίρεση.</figcaption>
+        <ul id="becauses"></ul>
       </figure>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="pair">
-    <section>
-      <h2>Ζωντανά: τι βρέχει τώρα</h2>
-      <div id="live" aria-live="polite"><p class="soft">Φορτώνει η μέτρηση.</p></div>
-      <p class="soft">Σταθμός <strong>IVASSI22 (Λακκιά)</strong>, περίπου 7 χλμ. δυτικά από το σπίτι. Τα νούμερα εμφανίζονται με άδεια και μπορεί να καθυστερούν. Σε δυνατή μπόρα άνοιξε τον σταθμό.</p>
-      <a class="btn" href="https://www.wunderground.com/dashboard/pws/IVASSI22" target="_blank" rel="noopener">Άνοιγμα του σταθμού</a>
-    </section>
-    <section>
-      <h2>ECMWF και ICON, επόμενες 24 ώρες</h2>
-      <p class="soft">Η πιο δυνατή βροχή, σε χιλιοστά ανά 3 ώρες.</p>
-      <div class="duo" id="duo"></div>
-    </section>
-  </div>
+  <section id="because"><h2>Γιατί</h2><p class="soft">Φορτώνει.</p></section>
+
   <section>
-    <h2>Βροχή ανά 3 ώρες, 48 ώρες</h2>
-    <p id="peak"></p>
-    <div id="hours"></div>
-    <p class="soft">Κάθε στήλη είναι η βροχή των 3 ωρών ως εκείνη την ώρα. Σκούρο: τυπική πρόβλεψη. Ανοιχτό: το πιο βροχερό μοντέλο.</p>
-    <p class="soft">Οι ξαφνικές καταιγίδες προβλέπονται δύσκολα. Αν η ΕΜΥ προειδοποιεί για καταιγίδα, πρόσεχε ακόμη κι αν εδώ είναι πράσινο.</p>
+    <h2>Πώς βγαίνει το συμπέρασμα</h2>
+    <p class="soft">Πέντε ερωτήσεις, με τα νούμερα κάθε πηγής δίπλα δίπλα. Δεν βγάζουμε μέσο όρο: όταν διαφωνούν, το βλέπεις.</p>
+    <ol class="steps" id="steps"></ol>
   </section>
+
+  <section>
+    <h2>Ζωντανά: τι βρέχει τώρα</h2>
+    <div id="live" aria-live="polite"><p class="soft">Φορτώνει η μέτρηση.</p></div>
+    <p class="soft">Σταθμός <strong>IVASSI22 (Λακκιά)</strong>, περίπου 7 χλμ. δυτικά από το σπίτι. Τα νούμερα εμφανίζονται με άδεια και μπορεί να καθυστερούν. Σε δυνατή μπόρα άνοιξε τον σταθμό.</p>
+    <a class="btn" href="https://www.wunderground.com/dashboard/pws/IVASSI22" target="_blank" rel="noopener">Άνοιγμα του σταθμού</a>
+  </section>
+
   <section>
     <h2>Οι επόμενες 7 ημέρες</h2>
-    <p class="soft">Η πιο δυνατή βροχή κάθε ημέρας, σε χιλιοστά ανά 3 ώρες.</p>
-    <table id="days"></table>
-    <small>Οι πρώτες 3 ημέρες είναι πιο αξιόπιστες. Η στήλη «Εκτίμηση» λαμβάνει υπόψη έξι μοντέλα, γι' αυτό μπορεί να είναι πιο αυστηρή από το ECMWF και το ICON.</small>
+    <p class="soft">Κάθε γραμμή είναι μια πηγή. Κάτω από τη γραμμή του εδάφους: πόσο χωράει ακόμη το χώμα. Πάνω από αυτήν: νερό που στέκεται. Σύρε το διάγραμμα για τις επόμενες ημέρες.</p>
+    <p class="keys"><span><i class="ecmwf"></i>ECMWF</span><span><i class="icon"></i>ICON</span><span><i class="poseidon"></i>Ποσειδών</span></p>
+    <p class="keys"><span><i class="zone-wet"></i>νερό στην επιφάνεια, mm</span><span><i class="zone-ground"></i>έδαφος</span><span>κάτω του: χώρος στο χώμα, mm</span></p>
+    <div class="graph scroll" id="week" tabindex="0" role="group" aria-label="Χώρος στο χώμα και νερό στην επιφάνεια, 7 ημέρες"></div>
+    <p class="soft" id="read7" aria-live="polite"></p>
+    <table class="dayt" id="days"></table>
+    <small>Όσο πιο μακριά η ημέρα, τόσο λιγότερο βέβαιη. «–»: η πηγή δεν φτάνει ως εκεί.</small>
   </section>
+
+  <section>
+    <h2>Θα το είχε βρει;</h2>
+    <p class="soft">Ο ίδιος υπολογισμός για τις τελευταίες 31 ημέρες.</p>
+    <p id="found"></p>
+    <p class="keys"><span><i class="ecmwf"></i>ECMWF</span><span><i class="icon"></i>ICON</span><span><i class="zone-wet"></i>νερό στην επιφάνεια</span><span>κάτω από τη χοντρή γραμμή: χώρος στο χώμα, mm</span></p>
+    <div class="graph" id="past"></div>
+    <small>Είναι υπολογισμοί από τα μοντέλα, χωρίς διόρθωση από τον σταθμό. Δεν τους έχουμε ελέγξει με το τι έγινε πραγματικά στο σπίτι.</small>
+  </section>
+
   <section>
     <h2>Ποσειδών: πρόγνωση για το σπίτι</h2>
     <div id="pos"><p class="soft">Φορτώνει η πρόγνωση.</p></div>
-    <small>© ΕΛΚΕΘΕ, Σύστημα Ποσειδών, με άδεια. Δεν μετράει στη μεγάλη ένδειξη στην κορυφή.</small>
+    <small>© ΕΛΚΕΘΕ, Σύστημα Ποσειδών, με άδεια. Η βροχή του είναι η μία από τις τρεις πηγές παραπάνω· για το χώμα δανείζεται το ECMWF.</small>
   </section>
   <div class="pair">
     <section>
       <h2>Meteothes: ο χάρτης της πρόγνωσης</h2>
-      <p class="soft">Ο χάρτης Windy που δείχνει το meteothes, κεντραρισμένος στην περιοχή σου. Πάτα το βέλος για τις επόμενες ημέρες.</p>
+      <p class="soft">Ο χάρτης Windy που δείχνει το meteothes, κεντραρισμένος στην περιοχή σου. Πάτα το βέλος για τις επόμενες ημέρες. Δεν είναι ξεχωριστή γνώμη: δείχνει τα ίδια μοντέλα, ECMWF και ICON.</p>
       <div class="switch" role="group" aria-label="Μοντέλο χάρτη">
         <button type="button" data-model="ecmwf" aria-pressed="true">ECMWF</button>
         <button type="button" data-model="icon" aria-pressed="false">ICON</button>
@@ -230,99 +264,379 @@
       <a href="https://poseidon.hcmr.gr/el/map?model=meteo&amp;param=rain&amp;coords=40.48,23.16,9" target="_blank" rel="noopener">Ολόκληρος ο χάρτης</a></small>
     </section>
   </div>
-  <footer><small>Δεδομένα: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (ECMWF, DWD ICON, NOAA GFS, Météo-France, UK Met Office, Environment Canada).</small></footer>
+  <section>
+    <h2>Τι δεν ξέρει η σελίδα</h2>
+    <ul class="limits-list">
+      <li>Την κλίση της αυλής, τις πλάκες και τα τσιμέντα, τα λούκια και τα αυλάκια. Αυτά αποφασίζουν πού θα πάει το νερό.</li>
+      <li>Το ακριβές χώμα στο σπίτι. Κάθε μοντέλο υποθέτει ένα δικό του.</li>
+      <li>Ο σταθμός είναι 7 χλμ. μακριά και μια μπόρα μπορεί να τον χάσει ή να χάσει εσένα.</li>
+      <li>Όλα είναι εκτίμηση, όχι μέτρηση. Αν η ΕΜΥ προειδοποιεί για καταιγίδα, πρόσεχε ακόμη κι αν εδώ είναι πράσινο.</li>
+    </ul>
+  </section>
+  <footer><small>Δεδομένα: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (ECMWF, DWD ICON).</small></footer>
 </main>
 
-<script src="risk.js"></script>
+<script src="water.js"></script>
+<script id="logic">
+// Η λογική της σελίδας, χωρίς DOM: συναρμολογεί τις τρεις πηγές και γράφει το γιατί. Τη δοκιμάζει και το test.js.
+function makePage(Water) {
+  const { CONFIG, SOILS } = Water;
+  const HOUR = 3600e3, DAY_MS = 24 * HOUR, STALE_MS = 3 * HOUR, H48 = CONFIG.horizon;
+  const num = v => typeof v === 'number' && Number.isFinite(v);
+  const mm = v => num(v) ? String(Math.round(v * 10) / 10).replace('.', ',') : '–';
+  const athens = ms => new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Athens', dateStyle:'short', timeStyle:'short' }).format(ms).replace(' ', 'T');
+  const addDays = (date, n) => new Date(Date.parse(date + 'T12:00:00Z') + n * DAY_MS).toISOString().slice(0, 10);
+  const weekday = (date, style = 'long') => new Date(date + 'T12:00:00Z').toLocaleDateString('el-GR', { weekday:style, timeZone:'UTC' });
+  const dayMonth = date => Number(date.slice(8, 10)) + '/' + Number(date.slice(5, 7));
+  // "σήμερα στις 17:00", "αύριο στις 05:00", "την Πέμπτη στις 05:00": ταιριάζει μετά από "από" και "ως".
+  function when(time, nowMs) {
+    const date = time.slice(0, 10), today = athens(nowMs).slice(0, 10), name = weekday(date);
+    const day = date === today ? 'σήμερα' : date === addDays(today, 1) ? 'αύριο'
+      : (name === 'Σάββατο' ? 'το ' : name === 'Δευτέρα' ? 'τη ' : 'την ') + name;
+    return day + ' στις ' + time.slice(11, 16);
+  }
+  const the = s => (s.id === 'poseidon' ? 'ο ' : 'το ') + s.name;
+  const The = s => (s.id === 'poseidon' ? 'Ο ' : 'Το ') + s.name;
+  const names = list => list.map(s => s.name).join(', ').replace(/, ([^,]*)$/, ' και $1');
+  const capital = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+  // Μία απάντηση του Open-Meteo ({ json, at }) σε ωριαίες σειρές, ή { missing: γιατί }.
+  function model(soil, entry, nowMs) {
+    if (!entry?.json) return { missing: 'δεν απάντησε' };
+    if (nowMs - entry.at > STALE_MS) return { missing: 'τα δεδομένα είναι παλιά' };
+    const h = entry.json.hourly;
+    if (!Array.isArray(h?.time) || !h.time.every(t => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t))
+      || !Array.isArray(h.precipitation) || !Array.isArray(h.et0_fao_evapotranspiration)) return { missing: 'η απάντηση δεν διαβάζεται' };
+    const now = h.time.indexOf(athens(nowMs).slice(0, 13) + ':00');
+    if (now < 0) return { missing: 'δεν καλύπτει την τωρινή ώρα' };
+    const rooms = h.time.map((_, i) => Water.room(soil, soil.layers.map(([key]) => h[key]?.[i])));
+    return { time: h.time, rain: h.precipitation, et: h.et0_fao_evapotranspiration, rooms, now, soil, offset: entry.json.utc_offset_seconds || 0 };
+  }
+
+  // Ποσειδών: μόνο βροχή ανά 3 ώρες (η τιμή της ώρας t αφορά τις 3 ώρες ως την t). Χώμα, εξάτμιση
+  // και παρελθόν από το ECMWF.
+  function poseidon(pos, base, nowMs) {
+    if (base.missing) return { missing: 'δανείζεται το χώμα του ECMWF, που λείπει' };
+    if (!pos?.hours?.length) return { missing: 'δεν απάντησε' };
+    const run = Date.parse(pos.hours[pos.hours.length - 1].t) - 108 * HOUR;
+    if (!(nowMs - run <= 48 * HOUR)) return { missing: 'η πρόγνωση είναι παλιά' };
+    const per = new Map();
+    for (const h of pos.hours) {
+      if (!num(h.rain) || h.rain < 0 || !Date.parse(h.t)) continue;
+      for (let k = 0; k < 3; k++) per.set(new Date(Date.parse(h.t) - k * HOUR + base.offset * 1000).toISOString().slice(0, 16), h.rain / 3);
+    }
+    return { ...base, rain: base.time.map((t, i) => i <= base.now ? base.rain[i] : per.has(t) ? per.get(t) : null) };
+  }
+
+  // Βροχή του σταθμού σε n ημερολογιακές ημέρες ως τη μέτρηση· null αν λείπει έστω μία.
+  function stationRain(live, n) {
+    let total = live.today;
+    for (let k = 1; k < n; k++) {
+      const v = live.days?.[addDays(live.local.slice(0, 10), -k)];
+      if (!num(v)) return null;
+      total += v;
+    }
+    return num(total) ? total : null;
+  }
+  // Η βροχή του μοντέλου για τις ίδιες ημέρες, ως την ώρα της μέτρησης (η τιμή των 00:00 ανήκει στην προηγούμενη).
+  function modelRain(src, live, n) {
+    const from = addDays(live.local.slice(0, 10), 1 - n) + 'T00:00', to = live.local.slice(0, 13).replace(' ', 'T') + ':00';
+    if (src.time[0] > from) return null;
+    let total = 0;
+    for (let i = 0; i < src.time.length && src.time[i] <= to; i++) {
+      if (src.time[i] <= from) continue;
+      if (!num(src.rain[i])) return null;
+      total += src.rain[i];
+    }
+    return total;
+  }
+
+  // Η διόρθωση από τον σταθμό: μόνο με ημερήσια σύνολα 3 ημερών και μέτρηση κάτω των 24 ωρών.
+  function correction(live, models, nowMs) {
+    const c = { used: false, why: '', total: null, reading: null, ecmwf: { model: null, extra: 0 }, icon: { model: null, extra: 0 } };
+    if (!live || !/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(live.local) || !num(live.today)) return { ...c, why: 'δεν υπάρχει μέτρηση' };
+    if (!(nowMs - Date.parse(live.time) < DAY_MS)) return { ...c, why: 'η μέτρηση είναι παλιότερη από 24 ώρες' };
+    c.reading = live;
+    c.total = stationRain(live, 3);
+    if (c.total === null) return { ...c, why: 'δεν έχω τις ημερήσιες βροχές του' };
+    for (const id of ['ecmwf', 'icon']) {
+      if (models[id].missing) continue;
+      const m = modelRain(models[id], live, 3);
+      if (m === null) continue;
+      c[id] = { model: m, extra: Water.excess(c.total, m) };
+      c.used = true;
+    }
+    return c.used ? c : { ...c, why: 'λείπουν οι βροχές των μοντέλων' };
+  }
+
+  function evaluate({ ecmwf, icon, pos, live, now: nowMs }) {
+    const models = { ecmwf: model(SOILS.ecmwf, ecmwf, nowMs), icon: model(SOILS.icon, icon, nowMs) };
+    models.poseidon = poseidon(pos, models.ecmwf, nowMs);
+    const station = correction(live, models, nowMs);
+    const sources = [['ecmwf', 'ECMWF'], ['icon', 'ICON'], ['poseidon', 'Ποσειδών']].map(([id, name]) => {
+      const src = models[id];
+      const lost = missing => ({ id, name, missing, level: null });
+      if (src.missing) return lost(src.missing);
+      const o = Water.outlook({ rain: src.rain, et: src.et, soil: src.soil, now: src.now, start: src.rooms[0],
+        current: src.rooms[src.now], extra: station[id === 'poseidon' ? 'ecmwf' : id].extra });
+      if (!o) return lost(src.rooms[src.now] === null ? 'λείπει η υγρασία του χώματος' : 'δεν φτάνει 48 ώρες μπροστά');
+      const wet48 = o.after.slice(0, H48).filter(s => s.water >= CONFIG.wet).length;
+      let et = 0;
+      for (let i = src.now + 1; i <= src.now + H48; i++) et += src.et[i];
+      return { id, name, level: o.level, o, wet48, etDay: et / (H48 / 24), time: src.time, rainSeries: src.rain, now: src.now,
+        // Χωρίς ολόκληρο το παρελθόν δεν ξέρουμε αν στέκεται ήδη νερό.
+        standing: o.before.length === src.now + 1 ? o.standing : null };
+    });
+    const level = Water.conclude(sources.map(s => s.level));
+    const standing = sources.slice(0, 2).every(s => num(s.standing) && s.standing >= CONFIG.wet);
+    // Όπως στο conclude: αν κάτι ανησυχεί (ο σταθμός τώρα, ή νερό που ίσως στέκεται), ποτέ πράσινο.
+    const raining = !!live && nowMs - Date.parse(live.time) < 45 * 60e3 && num(live.rate) && live.rate > CONFIG.soak;
+    const watch = level !== 0 || standing ? null : raining ? 'raining' : sources.some(wetNow) ? 'standing' : null;
+    return { sources, models, station, live, nowMs, level, standing, raining, watch, shown: standing ? Math.max(level ?? 1, 1) : watch ? 1 : level,
+      known: sources.filter(s => s.o), lost: sources.filter(s => !s.o) };
+  }
+
+  const wetNow = s => num(s.standing) && s.standing >= CONFIG.wet;
+  const floods = s => s.o.water >= CONFIG.wet;
+
+  function result(s) {
+    if (!s.o) return 'χωρίς αποτέλεσμα';
+    if (s.level === 2) return 'μένει νερό';
+    if (s.level === 0) return 'δεν μένει νερό';
+    if (!floods(s)) return 'οριακά';
+    return s.o.hours[1] < CONFIG.lasting ? 'νερό για λίγες ώρες' : 'νερό προς το τέλος του 48ώρου';
+  }
+  // Λίγες λέξεις, για πίνακες.
+  function cause(s) {
+    if (!s.o) return s.missing;
+    const o = s.o;
+    if (floods(s)) return wetNow(s) ? 'νερό από πριν' : o.rain > o.room ? 'πιο πολλή βροχή απ’ όση χωράει'
+      : o.peak > CONFIG.soak ? 'δυνατή μπόρα' : 'γεμάτο χώμα';
+    if (s.level > 0) return 'οριακός χώρος';
+    return o.rain < .1 ? 'χωρίς βροχή' : o.rain <= o.room ? 'η βροχή χωράει' : 'στραγγίζει όσο βρέχει';
+  }
+  // Μία πρόταση "επειδή…", από τις ίδιες τιμές με το αποτέλεσμα.
+  function because(s) {
+    if (!s.o) return `επειδή ${s.missing}`;
+    const o = s.o, rain = `έρχονται ${mm(o.rain)} mm`, room = `χωράνε ${mm(o.room)}`;
+    if (floods(s)) {
+      if (wetNow(s)) return `επειδή στέκονται ήδη ${mm(s.standing)} mm και ${rain}`;
+      if (o.rain > o.room) return `επειδή ${rain} και ${room}`;
+      if (o.peak > CONFIG.soak) return `επειδή σε μία ώρα πέφτουν ${mm(o.peak)} mm και το χώμα ρουφάει ${CONFIG.soak}`;
+      return `επειδή ${room} mm και ${rain}`;
+    }
+    if (s.level > 0) return `επειδή ${rain}, ${room}, και κάποια ώρα ο χώρος πέφτει στα ${mm(o.least)} mm`;
+    if (o.rain < .1) return `επειδή δεν έρχεται βροχή και ${room} mm`;
+    if (o.rain <= o.room) return `επειδή ${rain} και ${room}`;
+    return `επειδή από τα ${mm(o.rain)} mm ένα μέρος στραγγίζει όσο βρέχει, κι ας ${room} τώρα`;
+  }
+
+  // Πόση ώρα μένει, από τη γρήγορη ως την αργή στράγγιση. "τουλάχιστον" όταν τελειώνουν τα δεδομένα.
+  function duration(s) {
+    const o = s.o;
+    if (!o || o.from === null) return '';
+    const left = o.after.length - (o.from - s.now - 1);
+    const lo = Math.min(...o.hours), hi = Math.max(...o.hours), mid = o.hours[1], unit = n => n === 1 ? 'ώρα' : 'ώρες';
+    const least = n => n >= left ? 'τουλάχιστον ' : '';
+    if (mid >= left) return `τουλάχιστον ${mid} ${unit(mid)}`;
+    if (lo === hi) return `περίπου ${hi} ${unit(hi)}`;
+    if (lo === 0) return `έως ${least(hi)}${hi} ${unit(hi)}`;
+    return `περίπου ${mid} ${unit(mid)} (από ${lo} ως ${least(hi)}${hi})`;
+  }
+
+  // Η μία πρόταση κάτω από τη μεγάλη ένδειξη.
+  function headline(r) {
+    if (r.shown === null) return r.known.length ? `Έχω μόνο ${names(r.known)}. Με μία πηγή δεν βγάζω συμπέρασμα.`
+      : 'Καμία από τις τρεις πηγές δεν απάντησε σωστά. Δες τον ουρανό και την ΕΜΥ.';
+    const wet = r.known.filter(floods), dry = r.known.filter(s => !floods(s)), tight = dry.filter(s => s.level > 0);
+    const others = list => {
+      const no = list.filter(s => s.level === 0), edge = list.filter(s => s.level > 0);
+      return (edge.length ? ` ${names(edge)} οριακά.` : '') + (no.length ? ` ${names(no)} όχι.` : '');
+    };
+    if (r.standing) {
+      const left = duration(r.sources[0]);
+      return 'Κατά το ECMWF και το ICON στέκεται ήδη νερό.' + (left ? ` ${capital(left)} ακόμη κατά το ECMWF.` : '');
+    }
+    if (r.watch === 'raining') return `Τώρα ο σταθμός γράφει ${mm(r.live.rate)} mm την ώρα, πιο γρήγορα απ’ όσο ρουφάει το χώμα. Οι προγνώσεις μόνες τους δεν δείχνουν νερό.`;
+    if (r.watch === 'standing') {
+      const some = r.known.filter(wetNow);
+      return `${some.map(The).join(' και ')} υπολογίζει ότι ίσως στέκεται ήδη λίγο νερό, που φεύγει γρήγορα.`;
+    }
+    if (wet.length) {
+      const first = wet.reduce((a, s) => s.o.from < a.o.from ? s : a), already = wet.filter(wetNow);
+      const start = already.length ? `${The(already[0])} δείχνει ότι στέκεται ήδη νερό`
+        : `${wet.length === 1 ? The(wet[0]) + ' δείχνει' : names(wet) + ' δείχνουν'} νερό από ${when(first.time[first.o.from], r.nowMs)}`;
+      const same = already.length ? already : wet, mids = same.map(s => s.o.hours[1]), lo = Math.min(...mids), hi = Math.max(...mids);
+      const span = same.length > 1 && lo !== hi ? `${lo} ως ${hi} ώρες` : duration(same[0]);
+      const also = already.length ? wet.filter(s => !wetNow(s)) : [];
+      return `${start}, για ${span}.${also.length ? ` Νερό δείχνει και ${also.map(the).join(' και ')}.` : ''}${others(dry)}`;
+    }
+    if (tight.length) return `Νερό πάνω δεν φαίνεται, αλλά κατά ${tight.map(s => s.id === 'poseidon' ? 'τον Ποσειδώνα' : 'το ' + s.name).join(' και ')} το χώμα φτάνει σχεδόν γεμάτο.`;
+    return r.known.length === 3 ? 'Ούτε το ECMWF, ούτε το ICON, ούτε ο Ποσειδών δείχνουν νερό.' : `Ούτε ${names(r.known).replace(' και ', ' ούτε ')} δείχνουν νερό.`;
+  }
+
+  const TITLES = { 0: 'Γιατί λέμε ότι δεν θα μείνει νερό', 1: 'Γιατί λέμε ότι μπορεί να μείνει νερό',
+    2: 'Γιατί λέμε ότι θα μείνει νερό', u: 'Γιατί δεν ξέρουμε' };
+
+  // Τα μοντέλα για τα οποία ο σταθμός έγραψε πιο πολλή βροχή.
+  const wetter = r => r.station.used ? r.known.filter(s => s.id !== 'poseidon' && r.station[s.id].extra >= .05) : [];
+
+  // Το "γιατί" ως δεδομένα: { title, lead, items: [{ id, side: 'wet'|'dry'|'note', text }], change }.
+  function reasons(r) {
+    const items = [], add = (rank, side, id, text) => items.push({ rank, side, id, text });
+    const { known, lost, station: st, shown } = r, n = known.length;
+    const wet = known.filter(floods), standing = known.filter(wetNow);
+    const overflow = wet.filter(s => !wetNow(s) && s.o.rain > s.o.room);
+    const burst = wet.filter(s => !wetNow(s) && s.o.peak > CONFIG.soak);
+    const full = wet.filter(s => !wetNow(s) && s.o.rain <= s.o.room && s.o.peak <= CONFIG.soak);
+    const tight = known.filter(s => !floods(s) && s.level > 0);
+    const fits = known.filter(s => s.level === 0 && s.o.rain <= s.o.room);
+    const drains = known.filter(s => s.level === 0 && s.o.rain > s.o.room);
+    const list = (ss, f) => ss.map(s => `${s.name} ${f(s)}`).join(', ');
+
+    if (standing.length) add(1, 'wet', 'standing', `Στέκεται ήδη νερό (${list(standing, s => mm(s.standing) + ' mm')}), άρα το χώμα δεν πρόλαβε να ρουφήξει την προηγούμενη βροχή.`);
+    if (overflow.length) add(2, 'wet', 'overflow', `Η βροχή δεν χωράει: ${list(overflow, s => `${mm(s.o.rain)} mm σε χώρο ${mm(s.o.room)}`)}. Άρα περισσεύει και μένει πάνω.`);
+    if (burst.length) add(3, 'wet', 'burst', `Πέφτει απότομα: ${list(burst, s => mm(s.o.peak) + ' mm σε μία ώρα')}, ενώ το χώμα ρουφάει ${CONFIG.soak}. Άρα ένα μέρος μένει πάνω.`);
+    if (full.length) add(3, 'wet', 'full', `Δεν προλαβαίνει να μπει όλο το νερό: ${list(full, s => `ως ${mm(s.o.water)} mm πάνω, με χώρο ${mm(s.o.room)} mm`)}.`);
+    if (tight.length) add(4, 'wet', 'tight', `Χωράει οριακά: ${list(tight, s => `(κάποια ώρα μένει χώρος μόνο ${mm(s.o.least)} mm)`)}. Άρα λίγη βροχή παραπάνω θα έμενε πάνω.`);
+    if (r.raining) add(1, 'wet', 'raining', `Τώρα ο σταθμός γράφει ${mm(r.live.rate)} mm την ώρα, πιο γρήγορα από τα ${CONFIG.soak} που ρουφάει το χώμα.`);
+
+    if (fits.length) {
+      if (fits.every(s => s.o.rain < .1)) add(5, 'dry', 'norain', `Δεν έρχεται βροχή τις επόμενες 48 ώρες (${names(fits)}), άρα δεν προστίθεται νερό.`);
+      else add(5, 'dry', 'fits', `Η βροχή χωράει: ${list(fits, s => `${mm(s.o.rain)} mm σε χώρο ${mm(s.o.room)}`)}. Άρα το χώμα την παίρνει.`);
+    }
+    if (drains.length) add(5, 'dry', 'drains', `Στραγγίζει όσο βρέχει: ${list(drains, s => `${mm(s.o.rain)} mm σε χώρο ${mm(s.o.room)}`)}, κι όμως δεν μένει νερό πάνω.`);
+
+    for (const s of lost) add(6, 'note', 'lost-' + s.id, `Λείπει ${s.id === 'poseidon' ? 'ο ' : 'το '}${s.name}: ${s.missing}. Άρα η εκτίμηση στηρίζεται σε λιγότερες πηγές.`);
+
+    // Ο Ποσειδών έχει το χώμα του ECMWF: δεν τον μετράμε δεύτερη φορά.
+    const corrected = wetter(r);
+    if (st.used && corrected.length) add(7, 'wet', 'station', `Ο σταθμός έγραψε ${mm(st.total)} mm σε 3 ημέρες, πιο πολλά από τα μοντέλα. Άρα υπολογίζουμε το χώμα πιο γεμάτο και του αφαιρούμε χώρο: ${list(corrected, s => mm(s.o.extra) + ' mm')}.`);
+    if (n && known.every(s => s.o.peak <= CONFIG.soak) && known.some(s => s.o.peak >= .1)) add(8, 'dry', 'gentle', `Η πιο δυνατή ώρα έχει ως ${mm(Math.max(...known.map(s => s.o.peak)))} mm και το χώμα ρουφάει ${CONFIG.soak} την ώρα. Άρα δεν κινδυνεύεις από την ταχύτητα της βροχής, μόνο από την ποσότητα.`);
+    const et = n ? known[0].etDay : null;
+    if (wet.some(s => s.o.hours[1] >= CONFIG.lasting) && et < 2) add(9, 'wet', 'slow', `Αν μείνει, φεύγει αργά: ο ήλιος και ο αέρας παίρνουν μόνο ${mm(et)} mm την ημέρα, άρα περιμένει να στραγγίξει.`);
+    const roomy = known.filter(s => s.o.room >= 10);
+    if (n && roomy.length === n && !fits.length) add(9, 'dry', 'room', `Το χώμα έχει ακόμη χώρο: ${list(roomy, s => mm(s.o.room) + ' mm')}.`);
+
+    if (!st.used) add(10, 'note', 'nostation', `Δεν διόρθωσα με τον σταθμό, επειδή ${st.why}.`);
+    else if (!corrected.length) add(10, 'note', 'agrees', `Ο σταθμός δεν έγραψε πιο πολλή βροχή από τα μοντέλα σε 3 ημέρες (${mm(st.total)} mm), άρα δεν πειράξαμε τον χώρο.`);
+    const blind = known.filter(s => s.standing === null);
+    if (blind.length) add(10, 'note', 'blind', `Δεν ξέρω αν στέκεται ήδη νερό (${names(blind)}), γιατί λείπουν παλιές τιμές.`);
+    if (r.sources[0].o && r.sources[2].o) add(11, 'note', 'borrow', 'Ο Ποσειδών δίνει μόνο βροχή και δανείζεται το χώμα του ECMWF. Άρα η συμφωνία τους δεν είναι δύο ξεχωριστές γνώμες.');
+
+    items.sort((a, b) => a.rank - b.rank);
+    return { title: r.standing ? 'Γιατί λέμε ότι στέκεται ήδη νερό' : TITLES[shown ?? 'u'], lead: lead(r),
+      items: items.slice(0, 6).map(({ id, side, text }) => ({ id, side, text })), change: change(r) };
+  }
+
+  // Ο κανόνας με τον οποίο μετράμε τις πηγές.
+  function lead(r) {
+    const { known, level } = r, n = known.length, strong = known.filter(s => s.level === 2).length, worried = known.filter(s => s.level > 0);
+    if (!n) return 'Δεν έχω καμία πηγή αυτή τη στιγμή.';
+    if (r.standing && level !== 2) return 'Το ECMWF και το ICON υπολογίζουν ότι στέκεται ήδη νερό. Γι’ αυτό το λέμε, ακόμη κι αν φεύγει γρήγορα.';
+    if (r.watch === 'raining') return 'Οι προγνώσεις δεν δείχνουν νερό, αλλά ο σταθμός βλέπει τώρα πολύ δυνατή βροχή. Γι’ αυτό δεν λέμε «όχι».';
+    if (r.watch === 'standing') return 'Κάποια πηγή υπολογίζει ότι ίσως στέκεται ήδη λίγο νερό. Όταν ανησυχεί έστω μία, δεν λέμε «όχι».';
+    if (n === 1 && level === 1) return 'Έχω μόνο μία πηγή, και δείχνει κίνδυνο. Δεν λέω «όχι», ούτε «θα μείνει».';
+    if (level === null) return `Έχω μόνο ${n} από τις 3 πηγές και δεν δείχνει κίνδυνο. Με μία μόνο πηγή δεν λέω ότι όλα είναι καλά.`;
+    if (level === 2) return `${strong} από τις ${n} πηγές δείχνουν νερό που μένει. Με δύο ή περισσότερες λέμε «θα μείνει».`;
+    if (level === 0) return `${n === 3 ? 'Και οι 3 πηγές' : 'Και οι ' + n + ' πηγές που έχω'} συμφωνούν ότι δεν μένει νερό.`;
+    return `${worried.length === 1 ? '1 πηγή δείχνει' : worried.length + ' πηγές δείχνουν'} κίνδυνο, από τις ${n} που έχω. «Θα μείνει» λέμε μόνο όταν δύο δείχνουν νερό που μένει. Όταν ανησυχεί έστω μία, δεν λέμε «όχι».`;
+  }
+
+  // Τι θα άλλαζε το συμπέρασμα, ως κάτι που μπορείς να δεις στον σταθμό.
+  function change(r) {
+    if (r.shown === null) return 'Μόλις απαντήσουν τουλάχιστον δύο πηγές, βγαίνει ξανά συμπέρασμα. Ως τότε δες τον ουρανό και την ΕΜΥ.';
+    const s = r.known.reduce((a, b) => b.o.room < a.o.room ? b : a), tip = s.o.room;
+    const end = when(s.time[s.now + H48], r.nowMs);
+    if (r.standing) return `Αν δεν βρέξει άλλο, το νερό φεύγει σιγά σιγά. Κάθε νέα βροχή ως ${end} το κρατάει περισσότερο.`;
+    if (tip < 1) return `Κατά ${s.id === 'poseidon' ? 'τον Ποσειδώνα' : 'το ' + s.name} το χώμα δεν χωράει άλλο: ακόμη και λίγη βροχή ως ${end} θα μείνει πάνω.`;
+    const burst = CONFIG.soak + CONFIG.wet, amount = Math.max(1, Math.round(tip));
+    const up = `Αν από τώρα ως ${end} ο σταθμός γράψει πάνω από περίπου ${amount} mm${amount > burst ? ` (ή πάνω από ${burst} mm μέσα σε μία ώρα)` : ''}, περίμενε νερό.`;
+    return r.shown === 0 ? up : `${up} Αν γράψει πολύ λιγότερα, μάλλον δεν θα μείνει.`;
+  }
+
+  // Μια ημέρα για μια πηγή, από τις ώρες μετά την τωρινή (skip: παράλειψε τόσες πρώτες).
+  function dayCell(s, date, skip = 0) {
+    const none = { level: null, cause: '' };
+    if (!s.o) return none;
+    const hours = [];
+    for (let k = skip; s.now + 1 + k < s.time.length; k++) {
+      const d = s.time[s.now + 1 + k].slice(0, 10);
+      if (d > date) break;
+      if (d === date) hours.push(k);
+    }
+    const steps = hours.filter(k => k < s.o.after.length).map(k => s.o.after[k]);
+    const level = Water.level(steps);
+    // Πράσινο μόνο όταν ξέρουμε όλη την ημέρα.
+    const whole = steps.length === hours.length && s.time.includes(date + 'T23:00');
+    if (level === null || (level === 0 && !whole)) return none;
+    if (level === 0) return { level, cause: '' };
+    if (!steps.some(x => x.water >= CONFIG.wet)) return { level, cause: 'οριακός χώρος' };
+    const first = hours[0], before = first > 0 ? s.o.after[first - 1] : { water: s.standing || 0, room: s.o.room };
+    const rain = hours.filter(k => k < s.o.after.length).map(k => s.rainSeries[s.now + 1 + k]);
+    const cause = before.water >= CONFIG.wet ? 'νερό από την προηγούμενη ημέρα' : Math.max(...rain) > CONFIG.soak ? 'δυνατή μπόρα'
+      : rain.reduce((a, b) => a + b, 0) > before.room ? 'πολλή βροχή σε γεμάτο χώμα' : 'γεμάτο χώμα';
+    return { level, cause: first === 0 && before.water >= CONFIG.wet ? 'νερό από πριν' : cause };
+  }
+  function days(r) {
+    // Από την ημέρα της επόμενης ώρας: μετά τις 23:00 η σημερινή δεν έχει ώρες.
+    const today = athens(r.nowMs + HOUR).slice(0, 10);
+    return Array.from({ length: 7 }, (_, d) => {
+      const date = addDays(today, d);
+      return { date, cells: r.sources.map(s => dayCell(s, date)) };
+    });
+  }
+  // Η χειρότερη ημέρα μετά το 48ωρο, μόνο αν είναι χειρότερη από το συμπέρασμα.
+  function later(r) {
+    let worst = null;
+    for (const { date } of days(r)) {
+      const level = Water.conclude(r.sources.map(s => dayCell(s, date, H48).level));
+      if (level !== null && level > (worst ? worst.level : r.shown ?? 0)) worst = { date, level };
+    }
+    return worst;
+  }
+
+  // Παλιότερες περίοδοι με νερό (κενά ως 12 ώρες ενώνονται): [{ from, to, hours }].
+  function periods(s) {
+    const out = [];
+    let last = -99;
+    (s.o?.before || []).forEach((step, i) => {
+      if (step.water < CONFIG.wet) return;
+      if (i - last > 13) out.push({ from: s.time[i].slice(0, 10), hours: 0 });
+      const p = out[out.length - 1];
+      p.to = s.time[i].slice(0, 10);
+      p.hours++;
+      last = i;
+    });
+    return out.filter(p => p.hours >= CONFIG.lasting);
+  }
+
+  return { wetter, num, mm, athens, addDays, weekday, dayMonth, when, names, stationRain, modelRain, evaluate, result, cause, because,
+    duration, headline, reasons, days, dayCell, later, periods };
+}
+</script>
 <script>
-const MODELS = ['ecmwf_ifs','icon_seamless','gfs_seamless','meteofrance_seamless','ukmo_seamless','gem_seamless'];
-const URL_ = 'https://api.open-meteo.com/v1/forecast?latitude=40.48&longitude=23.16&hourly=precipitation' +
-  '&models=' + MODELS.join(',') + '&past_days=2&forecast_days=8&timezone=Europe%2FAthens';
-const LEVELS = {
-  0: { cls:'l0', icon:'✓', word:'Μην ανησυχείς', short:'Ήρεμα' },
-  1: { cls:'l1', icon:'!', word:'Έχε τον νου σου', short:'Προσοχή' },
-  2: { cls:'l2', icon:'⚠', word:'Ετοιμάσου', short:'Κίνδυνος' },
-  u: { cls:'lu', icon:'?', word:'Δεν ξέρουμε', short:'Άγνωστο' }
-};
-const STALE_MS = 3 * 3600e3;
-let data = null, fetchedAt = 0;
+const Page = makePage(Water);
+const { num, mm, weekday, dayMonth } = Page;
+const { CONFIG } = Water;
 const $ = id => document.getElementById(id);
-const info = level => LEVELS[level === null ? 'u' : level];
-const mm = v => v === null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ',');
+const LEVELS = {
+  0: { cls:'l0', word:'Δεν θα μείνει νερό', short:'χωράει' },
+  1: { cls:'l1', word:'Μπορεί να μείνει νερό', short:'ίσως' },
+  2: { cls:'l2', word:'Θα μείνει νερό', short:'μένει' },
+  u: { cls:'lu', word:'Δεν ξέρουμε', short:'–' }
+};
+const info = level => LEVELS[level ?? 'u'];
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const DATA = LOCAL ? './' : 'https://raw.githubusercontent.com/gmastrakis-boop/weather-vasilika/data/';
 
-function athensHour() {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Athens', year:'numeric',
-    month:'2-digit', day:'2-digit', hour:'2-digit', hourCycle:'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:00`;
-}
-function dayName(date, i) {
-  if (i === 0) return 'Σήμερα';
-  if (i === 1) return 'Αύριο';
-  return new Date(date + 'T12:00:00Z').toLocaleDateString('el-GR', { weekday:'short', day:'numeric', month:'numeric', timeZone:'UTC' });
-}
-function reason(r) {
-  if (r.level === null) return 'Δεν υπάρχουν αρκετά δεδομένα. Δες την ΕΜΥ και τον ουρανό.';
-  const span = '3 ώρες';
-  let text = r.level === 0 ? `Το πολύ ${mm(r.worst.mm)} χιλιοστά σε 3 ώρες. Κίτρινο από 12, κόκκινο από 16.`
-    : '';
-  if (r.level > 0) {
-    const t = data.hourly.time[r.worst.index];
-    text = `Δυνατή βροχή: περίπου ${mm(r.worst.mm)} χιλιοστά σε ${span}, ως τις ${t.slice(11, 16)} (${t.slice(8, 10)}/${t.slice(5, 7)}).`;
-  }
-  if (r.disagree) text += ' Τα μοντέλα διαφωνούν: τόση ή περισσότερη βροχή δείχνουν μόνο μερικά.';
-  return text;
-}
-
-function drawHours(models, now) {
-  const hours = [];
-  for (let i = now + 1; i <= now + 48 && i < data.hourly.time.length; i++) {
-    const v = Object.values(models).map(s => Risk.windowSum(s, i, 3)).filter(x => x !== null).sort((a, b) => a - b);
-    hours.push({ t: data.hourly.time[i], mid: v.length ? v[Math.floor(v.length / 2)] : null, top: v.length ? v[v.length - 1] : null });
-  }
-  const limit = Risk.CONFIG.windows[0];
-  const scale = Math.max(limit.red * 1.15, ...hours.map(h => h.top || 0));
-  const pct = v => ((v || 0) / scale * 100).toFixed(1) + '%';
-  const num = v => v === null ? '–' : v < .05 ? '0' : v.toFixed(1).replace('.', ',');
-  const peak = hours.reduce((a, h) => h.top > a.top ? h : a, hours[0]);
-  $('peak').textContent = !peak || peak.top < .5 ? 'Δεν αναμένεται βροχή τις επόμενες 48 ώρες.'
-    : `Πιο δυνατό τρίωρο: ως τις ${peak.t.slice(11, 16)} (${peak.t.slice(8, 10)}/${peak.t.slice(5, 7)}), έως ${num(peak.top)} χιλιοστά.`;
-  const at = $('hours').querySelector('.strip')?.scrollLeft || 0;
-  $('hours').innerHTML = `<div class="chart"><div class="strip" tabindex="0" role="group" aria-label="Βροχή ανά ώρα για 48 ώρες">${hours.map(h => `
-    <div class="hr"><strong>${num(h.mid)}</strong>
-      <div class="col"><i style="height:${pct(h.top)}"></i><b class="${h.mid >= limit.red ? 'r' : h.mid >= limit.yellow ? 'y' : ''}" style="height:${pct(h.mid)}"></b></div>
-      <span>${h.t.slice(11, 13) === '00' ? h.t.slice(8, 10) + '/' + h.t.slice(5, 7) : h.t.slice(11, 16)}</span></div>`).join('')}</div>
-    <div class="limits">${[['y', limit.yellow], ['r', limit.red]].map(([c, v]) => `<div class="limit ${c}" style="bottom:${pct(v)}"><span>${v}</span></div>`).join('')}</div></div>`;
-  $('hours').querySelector('.strip').scrollLeft = at;
-}
-
-// ECMWF και ICON χωριστά, όπως τα κοιτάζει και η ίδια.
-const HERS = [['ecmwf_ifs', 'ECMWF'], ['icon_seamless', 'ICON']];
-function drawSources(models, now) {
-  const limit = Risk.CONFIG.windows[0];
-  $('duo').innerHTML = HERS.map(([id, name]) => {
-    const s = models[id] || [];
-    const r = Risk.assess(s, now, now + 24);
-    const level = r ? r.level : null;
-    const next = Risk.strongest(s, now, now + 24);
-    const at = r ? data.hourly.time[r.worst.index] : null;
-    const when = !at ? 'Δεν υπάρχουν δεδομένα.' : next < .1 ? 'Χωρίς βροχή.' : `Ως τις ${at.slice(11, 16)} (${at.slice(8, 10)}/${at.slice(5, 7)}).`;
-    const max = Math.max(20, next || 0), pct = v => (v / max * 100).toFixed(1) + '%';
-    return `<div><h3>${name}</h3><span class="big">${mm(next)}</span>
-      <div class="bar" aria-hidden="true"><i style="width:${pct(next || 0)}"></i><b style="left:${pct(limit.yellow)}"></b><b class="r" style="left:${pct(limit.red)}"></b></div>
-      <span class="badge ${info(level).cls}">${info(level).short}</span><p class="soft">${when}</p></div>`;
-  }).join('');
-}
-
-function drawDays(models, days) {
-  $('days').innerHTML = '<tr><th scope="col">Ημέρα</th><th scope="col">Εκτίμηση</th><th scope="col">ECMWF</th><th scope="col">ICON</th></tr>' + days.map((d, i) =>
-    `<tr class="${i > 2 ? 'far' : ''}"><td>${dayName(d.date, i)}</td>
-      <td>${raised(d.r.level, d.rain) ? `<em>έως</em> ${mm(Math.max(...Object.values(models).map(m => Risk.strongest(m, d.from, d.end)).filter(v => v !== null)))}` : mm(d.rain)}<span class="badge ${info(d.r.level).cls}">${info(d.r.level).short}</span></td>${HERS.map(([id]) => {
-      const s = models[id] || [];
-      const r = Risk.assess(s, d.from, d.end);
-      const level = r ? r.level : null;
-      return `<td class="other"><span class="${info(level).cls}" aria-label="${mm(Risk.strongest(s, d.from, d.end))}, ${info(level).short}">${mm(Risk.strongest(s, d.from, d.end))}</span></td>`;
-    }).join('')}</tr>`).join('');
-}
+const API = 'https://api.open-meteo.com/v1/forecast?latitude=40.48&longitude=23.16&timezone=Europe%2FAthens&past_days=31&forecast_days=8';
+const MODEL_URLS = {
+  ecmwf: API + '&models=ecmwf_ifs&hourly=precipitation,et0_fao_evapotranspiration,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm',
+  icon: API + '&models=icon_seamless&hourly=precipitation,et0_fao_evapotranspiration,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm'
+};
+const fetched = { ecmwf: null, icon: null };
+let state = null, ready = false;
 
 function showMap(model) {
   $('windy').src = 'https://embed.windy.com/embed2.html?lat=40.48&lon=23.16&detailLat=40.48&detailLon=23.16&zoom=8&level=surface' +
@@ -400,10 +714,9 @@ setInterval(() => {
 }, 60 * 60e3);
 
 // Ποσειδών: πρόγνωση για το σημείο του σπιτιού, ανά 3 ώρες, όπως τη γράφει η προγραμματισμένη εργασία.
-const POS_URL = 'https://raw.githubusercontent.com/gmastrakis-boop/weather-vasilika/data/poseidon.json';
+const POS_URL = DATA + 'poseidon.json';
 let pos = null, posDate = null;
 const local = t => new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Athens', dateStyle:'short', timeStyle:'short' }).format(new Date(t));
-const weekday = (date, weekday) => new Date(date + 'T12:00:00Z').toLocaleDateString('el-GR', { weekday, timeZone:'UTC' });
 const bft = ms => Math.round(ms ** (2 / 3) / .837);
 const plain = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
 const arrow = deg => `<path d="M0 8V-8M-4 -3L0 -8L4 -3" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(${deg})"/>`;
@@ -420,9 +733,8 @@ function skyIcon(h) {
   return `<svg viewBox="-13 -13 26 26" role="img" aria-label="${name}">${art}</svg>`;
 }
 
-// Διάγραμμα όλων των ημερών: βροχή (στήλες, με τα όρια 12 και 16), θερμοκρασία, πίεση, άνεμος.
+// Διάγραμμα όλων των ημερών: βροχή (στήλες), θερμοκρασία, πίεση, άνεμος.
 function meteogram(hours) {
-  const { yellow, red } = Risk.CONFIG.windows[0];
   const step = 23, L = 34, R = 44, top = 24, H = 190, W = L + R + hours.length * step, base = top + H;
   const x = i => L + (i + .5) * step;
   const axis = (key, size) => {
@@ -430,7 +742,7 @@ function meteogram(hours) {
     return { lo, hi, size, y: n => base - (n - lo) / (hi - lo) * H };
   };
   const T = axis('temp', 4), P = axis('hpa', 2);
-  const most = Math.max(20, ...hours.map(h => h.rain)), rain = v => v / most * H;
+  const most = Math.max(8, ...hours.map(h => h.rain)) * 1.1, rain = v => v / most * H;
   const line = (key, a) => hours.map((h, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + a.y(h[key]).toFixed(1)).join('');
   const ticks = a => Array.from({ length: (a.hi - a.lo) / a.size + 1 }, (_, i) => a.lo + i * a.size);
   let out = '';
@@ -438,15 +750,14 @@ function meteogram(hours) {
     const t = local(h.t), first = !i || local(hours[i - 1].t).slice(0, 10) !== t.slice(0, 10);
     if (first) out += `<path d="M${L + i * step} 4V${base + 46}" stroke="var(--faint)" stroke-width="2"/><text x="${L + i * step + 5}" y="15" font-weight="700">${weekday(t.slice(0, 10), 'short')} ${t.slice(8, 10)}/${t.slice(5, 7)}</text>`;
     if (h.rain > 0) {
-      const color = h.rain >= red ? 'var(--r)' : h.rain >= yellow ? 'var(--y)' : 'var(--water)', high = Math.max(2, rain(h.rain));
-      out += `<rect x="${L + i * step + 2}" y="${base - high}" width="${step - 4}" height="${high}" fill="${color}"/><text x="${x(i)}" y="${base - high - 4}" text-anchor="middle" font-weight="700">${plain(h.rain)}</text>`;
+      const high = Math.max(2, rain(h.rain));
+      out += `<rect x="${L + i * step + 2}" y="${base - high}" width="${step - 4}" height="${high}" fill="var(--water)"/><text x="${x(i)}" y="${base - high - 4}" text-anchor="middle" font-weight="700">${plain(h.rain)}</text>`;
     }
     out += `<g transform="translate(${x(i)} ${base + 14})" color="var(--ink)">${arrow(h.dir)}</g>`;
     out += `<text x="${x(i)}" y="${base + 42}" text-anchor="middle" fill="var(--dim)">${t.slice(11, 13)}</text>`;
   });
   out += ticks(T).map(n => `<path d="M${L} ${T.y(n)}H${W - R}" stroke="var(--faint)"/><text x="${L - 5}" y="${T.y(n) + 4}" text-anchor="end" fill="var(--temp)">${n}°</text>`).join('');
   out += ticks(P).filter((n, i, all) => all.length < 8 || i % 2 === 0).map(n => `<text x="${W - R + 5}" y="${P.y(n) + 4}" fill="var(--press)">${n}</text>`).join('');
-  out += [['y', yellow], ['r', red]].map(([c, v]) => `<path d="M${L} ${base - rain(v)}H${W - R}" stroke="var(--${c})" stroke-width="2" stroke-dasharray="6 4"/><rect x="${L + 3}" y="${base - rain(v) - 8}" width="40" height="16" fill="var(--${c})"/><text x="${L + 23}" y="${base - rain(v) + 4}" text-anchor="middle" font-weight="700" fill="${c === 'r' ? '#fff' : '#141000'}">${v} mm</text>`).join('');
   out += `<path d="${line('hpa', P)}" fill="none" stroke="var(--press)" stroke-width="2" stroke-dasharray="2 4"/><path d="${line('temp', T)}" fill="none" stroke="var(--temp)" stroke-width="3" stroke-linejoin="round"/>`;
   out += `<path d="M${L} ${base}H${W - R}" stroke="var(--rule)" stroke-width="3"/>`;
   return `<svg width="${W}" height="${base + 50}" role="img" aria-label="Διάγραμμα βροχής, θερμοκρασίας, πίεσης και ανέμου ανά 3 ώρες">${out}</svg>`;
@@ -472,14 +783,14 @@ function showPoseidon() {
     <div class="switch" id="postabs" role="group" aria-label="Ημέρα">${dates.map(d => `<button type="button" data-date="${d}" aria-pressed="${d === posDate}">${weekday(d, 'short')} ${Number(d.slice(8))}</button>`).join('')}</div>
     <div class="posday"><table id="posday"><thead><tr><th scope="col">Ώρα</th>${cells.map(h => `<th scope="col">${local(h.t).slice(11)}</th>`).join('')}</tr></thead><tbody>
       ${row('', skyIcon)}
-      ${row('Βροχή mm/3h', h => `<span class="${h.rain >= Risk.CONFIG.windows[0].yellow ? info(liveLevel(h.rain)).cls : ''}">${plain(h.rain)}</span>`, 'rain')}
+      ${row('Βροχή mm/3h', h => `<span>${plain(h.rain)}</span>`, 'rain')}
       ${row('Θερμ. °C', h => plain(h.temp))}
       ${row('Χιόνι mm/3h', h => plain(h.snow))}
       ${row('Πίεση hPa', h => Math.round(h.hpa))}
       ${row('Άνεμος bft', h => `${bft(h.wind)}<svg viewBox="-13 -13 26 26" aria-hidden="true">${arrow(h.dir)}</svg>`)}
     </tbody></table></div>
     <div class="meteo" tabindex="0" role="group" aria-label="Διάγραμμα Ποσειδώνα">${meteogram(hours)}</div>
-    <p class="keys"><span><i style="color:var(--water)"></i>Βροχή (mm/3h)</span><span><i style="color:var(--temp)"></i>Θερμοκρασία</span><span><i style="color:var(--press);border-top-style:dotted"></i>Πίεση (hPa)</span><span><i style="color:var(--y);border-top-style:dashed"></i>Όριο 12</span><span><i style="color:var(--r);border-top-style:dashed"></i>Όριο 16</span></p>`;
+    <p class="keys"><span><i style="color:var(--water)"></i>Βροχή (mm/3h)</span><span><i style="color:var(--temp)"></i>Θερμοκρασία</span><span><i style="color:var(--press);border-top-style:dotted"></i>Πίεση (hPa)</span></p>`;
   $('pos').querySelector('.meteo').scrollLeft = at;
 }
 $('pos').addEventListener('click', e => {
@@ -494,22 +805,22 @@ async function loadPoseidon() {
     const res = await fetch(POS_URL + '?t=' + Date.now(), { cache:'no-store', signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(res.status);
     const json = await res.json();
-    if (!Array.isArray(json.hours) || !json.hours.length) throw new Error('format');
-    pos = json;
+    // Κρατάμε μόνο γραμμές με αριθμούς: οι τιμές μπαίνουν στη σελίδα.
+    const hours = (Array.isArray(json.hours) ? json.hours : []).filter(h => h && Date.parse(h.t)
+      && ['temp', 'wind', 'dir', 'cloud', 'snow', 'rain', 'hpa'].every(k => num(h[k])));
+    if (!hours.length) throw new Error('format');
+    pos = { hours };
   } catch (e) {
     console.warn('poseidon', e);
   }
   showPoseidon();
+  render();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadPoseidon(); });
-setInterval(loadPoseidon, 30 * 60e3);
 
 // Ζωντανή μέτρηση του σταθμού, όπως τη γράφει η προγραμματισμένη εργασία.
-const LIVE_URL = 'https://raw.githubusercontent.com/gmastrakis-boop/weather-vasilika/data/live.json';
+const LIVE_URL = DATA + 'live.json';
 const LIVE_OLD_MS = 45 * 60e3;
-let live = null, forecastLevel = null;
-const liveFresh = () => live && Date.now() - Date.parse(live.time) < LIVE_OLD_MS;
-const liveLevel = v => { const w = Risk.CONFIG.windows[0]; return v >= w.red ? 2 : v >= w.yellow ? 1 : 0; };
+let live = null;
 
 function showLive() {
   if (!live) {
@@ -517,21 +828,15 @@ function showLive() {
     $('live').innerHTML = '<p class="soft">Δεν υπάρχει μέτρηση αυτή τη στιγμή.</p>';
     return;
   }
-  const level = liveLevel(live.rain3h);
-  const when = new Date(live.time).toLocaleString('el-GR', { timeZone:'Europe/Athens', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
-  $('live').className = liveFresh() ? '' : 'old';
-  $('live').innerHTML = `<div class="reading"><span class="big">${mm(live.rain3h)}<em>mm</em></span>
-    <p>τις τελευταίες 3 ώρες<br><span class="badge ${info(level).cls}">${info(level).short}</span></p></div>
-    <p>Τώρα: ${mm(live.rate)} mm την ώρα. Σήμερα: ${mm(live.today)} mm.</p>
-    <p class="soft">${liveFresh() ? 'Μέτρηση' : 'Παλιά μέτρηση'}: ${when}</p>`;
-}
-function applyLive() {
-  if (!liveFresh()) return;
-  const level = liveLevel(live.rain3h);
-  if (level > (forecastLevel ?? 0)) {
-    setHero(level, null, `Ο σταθμός στη Λακκιά μέτρησε ${mm(live.rain3h)} χιλιοστά τις τελευταίες 3 ώρες.`,
-      { v: live.rain3h, src: 'Μέτρηση σταθμού' });
-  }
+  const fresh = Date.now() - Date.parse(live.time) < LIVE_OLD_MS;
+  const at = new Date(live.time).toLocaleString('el-GR', { timeZone:'Europe/Athens', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit' });
+  const speed = !fresh || !num(live.rate) ? '' : live.rate > CONFIG.soak ? 'πιο γρήγορα απ’ όσο ρουφάει το χώμα'
+    : live.rate > 0 ? 'το χώμα προλαβαίνει να τη ρουφήξει' : 'δεν βρέχει';
+  $('live').className = fresh ? '' : 'old';
+  $('live').innerHTML = `<div class="reading"><span class="big">${mm(live.rain3h)}<em>mm</em></span><p>τις τελευταίες 3 ώρες</p></div>
+    <p class="rate">${fresh ? 'Τώρα' : 'Τότε'}: ${mm(live.rate)} mm την ώρα${speed ? `, ${speed}` : ''}. Το χώμα ρουφάει ως ${CONFIG.soak} mm την ώρα.</p>
+    <p>${fresh ? 'Σήμερα' : 'Εκείνη την ημέρα'}: ${mm(live.today)} mm.</p>
+    <p class="soft">${fresh ? 'Μέτρηση' : 'Παλιά μέτρηση'}: ${at}</p>`;
 }
 async function loadLive() {
   try {
@@ -546,125 +851,294 @@ async function loadLive() {
   showLive();
   render();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadLive(); });
-setInterval(loadLive, 5 * 60e3);
-loadLive();
-loadPoseidon();
 
-// Προειδοποίηση μόνο από μερικά μοντέλα: η τυπική τιμή είναι κάτω από το όριο.
-const raised = (level, typical) => level > 0 && typical !== null && typical < Risk.CONFIG.windows[0].yellow;
-// Ο μετρητής: το νερό δείχνει το πιο δυνατό τρίωρο, με τα όρια χρωματισμένα πίσω του.
-function drawGauge(g, level) {
-  const { yellow, red } = Risk.CONFIG.windows[0];
-  const v = g?.v ?? null, wet = g?.wet ?? null;
-  const max = Math.max(20, Math.ceil(Math.max(v || 0, wet || 0) / 4) * 4);
-  const pct = x => (x / max * 100) + '%';
-  $('zy').style.cssText = `bottom:${pct(yellow)};height:${pct(red - yellow)}`;
-  $('zr').style.cssText = `bottom:${pct(red)};height:${pct(max - red)}`;
-  $('ticks').innerHTML = Array.from({ length: max / 2 + 1 }, (_, i) => i * 2)
-    .map(n => `<span class="${n % 4 ? 'minor' : ''}" style="bottom:${pct(n)}">${n % 4 ? '' : n}</span>`).join('');
-  $('water').style.height = pct(v || 0);
-  $('gauge').classList.toggle('dry', !v);
-  const upTo = wet !== null && raised(level, v);
-  $('gval').textContent = v === null ? '?' : upTo ? 'έως ' + mm(wet) : mm(v);
-  $('gsrc').textContent = g?.src || '';
-  const showWet = wet !== null && v !== null && wet - v >= 1;
-  $('wet').hidden = !showWet;
-  if (showWet) $('wet').style.bottom = pct(wet);
-  $('gwet').textContent = !showWet ? '' : upTo ? `Τυπική πρόβλεψη (νερό): ${mm(v)}` : `Διακεκομμένη: έως ${mm(wet)}`;
+// Μία κλήση ανά μοντέλο· η υπηρεσία κάποιες φορές είναι φορτωμένη, γι' αυτό δοκιμάζει ξανά μία φορά.
+async function loadModel(id, again = true) {
+  try {
+    const res = await fetch(MODEL_URLS[id], { cache:'no-store', signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(res.status);
+    const json = await res.json();
+    if (!json.hourly?.time) throw new Error('format');
+    fetched[id] = { json, at: Date.now() };
+  } catch (e) {
+    console.warn(id, e);
+    if (again) {
+      await new Promise(ok => setTimeout(ok, 2000));
+      return loadModel(id, false);
+    }
+  }
 }
+async function load() {
+  await Promise.all([loadModel('ecmwf'), loadModel('icon')]);
+  render();
+}
+
 // Μικραίνει την επικεφαλίδα ώσπου να χωράει κάθε λέξη ολόκληρη (π.χ. αν δεν φορτώσει η γραμματοσειρά).
 function fitVerdict() {
   const v = $('verdict');
   v.style.fontSize = '';
   for (let size = parseFloat(getComputedStyle(v).fontSize); v.scrollWidth > v.clientWidth && size > 24; size -= 2) v.style.fontSize = (size - 2) + 'px';
 }
-addEventListener('resize', fitVerdict);
-document.fonts.addEventListener('loadingdone', fitVerdict);
-function setHero(level, word, why, gauge) {
-  $('hero').className = info(level).cls;
-  $('verdict').textContent = word || info(level).word;
-  $('why').textContent = why;
-  drawGauge(gauge, level);
+
+function showHero(r) {
+  const later = Page.later(r);
+  $('hero').className = info(r.shown).cls;
+  $('verdict').textContent = r.standing ? 'Στέκεται ήδη νερό' : info(r.shown).word;
+  $('why').textContent = Page.headline(r);
+  $('next').hidden = !later;
+  $('next').className = later ? info(later.level).cls : '';
+  if (later) $('next').textContent = `Αργότερα, ${weekday(later.date)} ${dayMonth(later.date)}: ${info(later.level).word.toLowerCase()} (λιγότερο βέβαιο).`;
   fitVerdict();
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle($('hero')).getPropertyValue('--c').trim();
 }
-function showUnknown(why) {
-  forecastLevel = null;
-  setHero(null, null, why);
-  $('next').hidden = true;
-  $('days').textContent = '';
-  $('duo').textContent = '';
-  applyLive();
-  $('hours').textContent = '';
-  $('peak').textContent = '';
+
+// Τρεις στήλες με την ίδια κλίμακα: πάνω από το έδαφος το νερό που μένει, κάτω ο χώρος και το γεμάτο χώμα.
+function showColumns(r) {
+  const top = Math.ceil(Math.max(5, ...r.known.map(s => s.o.water)) * 1.15);
+  const bottom = Math.ceil(Math.max(12, ...r.known.map(s => s.o.room)) * 1.2);
+  const pct = v => (v / (top + bottom) * 100).toFixed(2) + '%';
+  const step = top + bottom > 45 ? 10 : 5;
+  const ticks = [];
+  for (let v = -Math.floor(bottom / step) * step; v <= top; v += step) ticks.push(`<span style="bottom:${pct(bottom + v)}">${Math.abs(v)}</span>`);
+  const row = (first, f) => first + r.sources.map(f).join('');
+  $('cols').innerHTML =
+    row('<span></span>', s => `<h3 class="${s.id}">${s.name}</h3>`) +
+    row('<span></span>', s => `<p>έρχεται<b>${s.o ? mm(s.o.rain) : '–'}</b></p>`) +
+    row(`<div class="axis" aria-hidden="true">${ticks.join('')}</div>`, s => !s.o ? '<div class="earth none" aria-hidden="true"></div>'
+      : `<div class="earth" aria-hidden="true"><div class="pool" style="bottom:${pct(bottom)};height:${pct(s.o.water)}"></div>
+        <div class="ground" style="bottom:${pct(bottom)}"></div>
+        <div class="free" style="bottom:${pct(bottom - s.o.room)};height:${pct(s.o.room)}"><i style="height:${s.o.room ? Math.min(100, s.o.rain / s.o.room * 100).toFixed(1) : 0}%"></i></div>
+        <div class="soil" style="height:${pct(bottom - s.o.room)}"></div></div>`) +
+    row('<span></span>', s => `<p>χωράει<b>${s.o ? mm(s.o.room) : '–'}</b></p>`) +
+    row('<span></span>', s => `<p>${s.o && s.o.water >= .05 ? 'μένει ως' : 'μένει'}<b>${s.o ? mm(s.o.water) : '–'}</b></p>`) +
+    row('<span></span>', s => `<span class="badge ${info(s.level).cls}">${s.o ? info(s.level).short : 'λείπει'}</span>`);
+  $('becauses').innerHTML = r.sources.map(s => `<li><strong>${s.name}:</strong> ${Page.result(s)}, ${Page.because(s)}.</li>`).join('');
+}
+
+function showBecause(r) {
+  const why = Page.reasons(r);
+  const group = (side, title) => {
+    const items = why.items.filter(i => i.side === side);
+    return items.length ? `<h3 class="sub">${title}</h3><ul class="why-list ${side}">${items.map(i => `<li>${i.text}</li>`).join('')}</ul>` : '';
+  };
+  $('because').innerHTML = `<h2>${why.title}</h2><p class="lead">${why.lead}</p>${group('wet', 'Δείχνουν προς νερό')}${group('dry', 'Δείχνουν προς στεγνό')}${group('note', 'Πόσο σίγουρο είναι')}
+    <p class="change"><strong>Τι θα άλλαζε το συμπέρασμα</strong>${why.change}</p>`;
+}
+
+const head = (list, first) => `<thead><tr><th scope="col">${first}</th>${list.map(s => `<th scope="col"><span class="${s.id}">${s.name}</span></th>`).join('')}</tr></thead>`;
+const facts = (list, first, rows) => `<table class="facts">${head(list, first)}<tbody>${rows.map(([name, f, cls = '']) =>
+  `<tr><th scope="row">${name}</th>${list.map(s => `<td class="${cls}">${f(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+function showSteps(r) {
+  const { sources, known, station: st } = r;
+  const [e, i] = sources;
+  const li = (question, body, so) => `<li><h3>${question}</h3>${body}<p class="so">Άρα ${so}</p></li>`;
+  if (!known.length) {
+    $('steps').innerHTML = '<li><p class="soft">Χωρίς καμία πηγή δεν γίνονται τα βήματα. Δοκίμασε ξανά σε λίγο.</p></li>';
+    return;
+  }
+  const rooms = known.map(s => s.o.room), least = Math.min(...rooms), most = Math.max(...rooms);
+
+  // 1. Πόσο γεμάτο είναι το χώμα
+  const rainRow = n => {
+    const c = st.reading;
+    const cell = v => `<td>${mm(v)}</td>`;
+    return `<tr><th scope="row">${n} ημέρες</th>${cell(c ? Page.stationRain(c, n) : null)}${['ecmwf', 'icon']
+      .map(id => cell(c && !r.models[id].missing ? Page.modelRain(r.models[id], c, n) : null)).join('')}</tr>`;
+  };
+  const cut = Page.wetter(r);
+  const fix = !st.used ? `Δεν διόρθωσα με τον σταθμό, επειδή ${st.why}.`
+    : cut.length ? `Διόρθωση: ο σταθμός έγραψε ${mm(st.total)} mm σε 3 ημέρες, πιο πολλά από το μοντέλο, άρα κόβουμε από τον χώρο του (${cut.map(s => `${s.name} −${mm(s.o.extra)}`).join(', ')}). Ποτέ δεν προσθέτουμε χώρο.`
+    : `Διόρθωση: καμία. Ο σταθμός (${mm(st.total)} mm σε 3 ημέρες) δεν έγραψε πιο πολλά από τα μοντέλα.`;
+  const full = least < 5 ? 'σχεδόν γεμάτο' : least < 15 ? 'αρκετά γεμάτο' : 'με άνεση';
+  const step1 = li('Πόσο γεμάτο είναι το χώμα τώρα;',
+    facts(sources, 'mm', [['χωράει ακόμη', s => s.o ? mm(s.o.room) : '–']]) +
+    `<p class="soft">Ο Ποσειδών δεν έχει δικό του χώμα: δανείζεται του ECMWF. Κάθε μοντέλο φαντάζεται διαφορετικό χώμα, γι' αυτό συγκρίνουμε τον καθένα με το δικό του γεμάτο.</p>
+    <h3 class="sub">Βροχή που έπεσε, σε mm</h3>
+    <table class="facts"><thead><tr><th scope="col">Τελευταίες</th><th scope="col">Σταθμός</th><th scope="col"><span class="ecmwf">ECMWF</span></th><th scope="col"><span class="icon">ICON</span></th></tr></thead><tbody>${[3, 7, 30].map(rainRow).join('')}</tbody></table>
+    <p>${fix}</p>`,
+    least === most || known.length === 1 ? `το χώμα είναι ${full}: χωράει περίπου ${mm(least)} mm.`
+      : `το χώμα είναι ${full} στο πιο αυστηρό μοντέλο (${mm(least)} mm)${most > 2 * least && most - least > 10 ? `, ενώ άλλο λέει ${mm(most)}: διαφωνούν πολύ` : ` και ως ${mm(most)} mm στο πιο άνετο`}.`);
+
+  // 2. Χωράει η βροχή
+  const over = known.filter(s => s.o.rain > s.o.room);
+  const step2 = li('Χωράει η βροχή που έρχεται;',
+    facts(sources, 'mm, 48 ώρες', [['έρχεται', s => s.o ? mm(s.o.rain) : '–'], ['χωράει', s => s.o ? mm(s.o.room) : '–'],
+      ['περισσεύει', s => s.o ? mm(Math.max(0, s.o.rain - s.o.room)) : '–']]),
+    !over.length ? 'με μια απλή σύγκριση, η βροχή χωράει σε όλες τις πηγές.'
+      : `η βροχή είναι πιο πολλή απ’ όση χωράει (${Page.names(over)})${over.length < known.length ? ', στις άλλες πηγές όχι' : ''}. Όσο βρέχει όμως, ένα μέρος στραγγίζει.`);
+
+  // 3. Ταχύτητα
+  const fast = known.filter(s => s.o.peak > CONFIG.soak);
+  const rate = r.live && Date.now() - Date.parse(r.live.time) < LIVE_OLD_MS && num(r.live.rate) ? r.live.rate : null;
+  const step3 = li('Πέφτει πιο γρήγορα απ’ όσο ρουφάει το χώμα;',
+    facts(sources, 'mm την ώρα', [['πιο δυνατή ώρα', s => s.o ? mm(s.o.peak) : '–'], ['ρουφάει ως', s => s.o ? CONFIG.soak : '–']]) +
+    `<p>${rate === null ? 'Δεν έχω φρέσκια μέτρηση από τον σταθμό.' : `Ο σταθμός τώρα γράφει ${mm(rate)} mm την ώρα.`}</p>
+    <p class="soft">Τα μοντέλα «απλώνουν» τις μπόρες και τις δείχνουν πιο ήπιες: στις 21/12 ο σταθμός έγραψε 17,4 mm την ώρα. Ο Ποσειδών δίνει τρίωρα, που τα μοιράζουμε ίσα, οπότε δείχνει τις κορυφές ακόμη πιο χαμηλά.</p>`,
+    !fast.length ? 'κατά τις προγνώσεις, όχι: η βροχή έρχεται πιο αργά απ’ όσο μπορεί να τη ρουφήξει το χώμα.'
+      : `ναι (${Page.names(fast)}): κάποια ώρα ένα μέρος δεν προλαβαίνει να μπει.`);
+
+  // 4. Πόσο θα έμενε
+  const wet = known.filter(s => s.o.water >= CONFIG.wet);
+  const et = known.filter(s => s.id !== 'poseidon').map(s => `${mm(s.etDay)} (${s.name})`).join(' και ') || mm(known[0].etDay);
+  const step4 = li('Πόσο θα έμενε;',
+    facts(sources, 'ώρες', [['γρήγορη στράγγιση', s => s.o ? s.o.hours[0] : '–'], ['συνηθισμένη', s => s.o ? s.o.hours[1] : '–'], ['αργή', s => s.o ? s.o.hours[2] : '–']]) +
+    `<p class="soft">Ο ήλιος και ο αέρας (εξάτμιση) παίρνουν τώρα μόνο ${et} mm την ημέρα, άρα τη δουλειά την κάνει η στράγγιση προς τα κάτω. Πόσο γρήγορη είναι στην αυλή δεν το ξέρουμε, γι' αυτό δίνουμε τρεις περιπτώσεις.</p>`,
+    !wet.length ? 'καμία πηγή δεν δείχνει νερό για να μετρήσουμε διάρκεια.'
+      : wet.map(s => `κατά ${s.id === 'poseidon' ? 'τον Ποσειδώνα' : 'το ' + s.name} θα έμενε ${Page.duration(s)}`).join(', ') + '.');
+
+  // 5. Συμπέρασμα
+  const step5 = li('Συμπέρασμα',
+    facts(sources, '', [
+      ['χωράει;', s => s.o ? (s.o.rain > s.o.room ? 'όχι' : 'ναι') : '–'],
+      ['πιο γρήγορα απ’ όσο ρουφάει;', s => s.o ? (s.o.peak > CONFIG.soak ? 'ναι' : 'όχι') : '–'],
+      ['μένει νερό;', s => s.o ? (s.o.water >= CONFIG.wet ? 'ναι' : s.level ? 'οριακά' : 'όχι') : '–'],
+      ['πόσο', s => !s.o ? '–' : s.o.water >= CONFIG.wet ? `${mm(s.o.water)} mm` : '0'],
+      ['επειδή', s => Page.cause(s), 'words']]),
+    `${wet.length ? `νερό ${wet.length === 1 ? 'δείχνει' : 'δείχνουν'} ${wet.length} στις ${known.length} πηγές${known.length < 3 ? ' που έχω' : ''}`
+      : 'καμία πηγή δεν δείχνει νερό που θα έρθει να μείνει'}${r.shown === 1 && !wet.length ? (r.watch === 'raining' ? ', αλλά τώρα βρέχει πολύ δυνατά' : r.watch === 'standing' ? ', αλλά ίσως στέκεται ήδη λίγο' : ', αλλά ο χώρος είναι οριακός') : ''}: ${r.standing ? 'στέκεται ήδη νερό' : info(r.shown).word.toLowerCase()}.`);
+
+  $('steps').innerHTML = step1 + step2 + step3 + step4 + step5;
+}
+
+// Οι γραμμές χώματος: νερό πάνω από το έδαφος (θετικό), αλλιώς ο χώρος κάτω από αυτό (αρνητικό).
+const depthOf = step => step.water >= CONFIG.wet ? step.water : -step.room;
+function soilScale(values, height, top) {
+  const up = Math.ceil(Math.max(6, ...values) + 1), down = Math.ceil(Math.max(10, ...values.map(v => -v)) * 1.1);
+  const y = v => top + (up - v) / (up + down) * height;
+  return { up, down, y };
+}
+function soilAxis({ up, down, y }, left, right) {
+  const step = up + down > 45 ? 20 : up + down > 22 ? 10 : 5;
+  let out = `<rect x="${left}" y="${y(up)}" width="${right - left}" height="${y(0) - y(up)}" fill="var(--water)" opacity=".13"/>`;
+  for (let v = -Math.floor(down / step) * step; v <= up; v += step) {
+    out += `<path d="M${left} ${y(v)}H${right}" stroke="var(--faint)"/><text x="${left - 5}" y="${y(v) + 4}" text-anchor="end" fill="var(--dim)">${Math.abs(v)}</text>`;
+  }
+  out += `<path d="M${left} ${y(0)}H${right}" stroke="var(--rule)" stroke-width="4"/>`;
+  return out;
+}
+
+let week = null;
+function showWeek(r) {
+  const known = r.known;
+  const at = $('week').scrollLeft;
+  if (!known.length) {
+    week = null;
+    $('week').innerHTML = '<p class="soft">Χωρίς δεδομένα.</p>';
+    $('read7').textContent = '';
+    return;
+  }
+  const HOURS = 168, L = 30, R = 62, H = 190, step = Math.max(4.4, ($('week').clientWidth - L - R) / HOURS), W = L + R + HOURS * step;
+  const base = known[0];
+  const lines = known.map(s => ({ s, points: s.o.after.slice(0, HOURS).map((p, k) => ({ t: s.time[s.now + 1 + k], v: depthOf(p), p })) }));
+  const scale = soilScale(lines.flatMap(l => l.points.map(p => p.v)), H, 20);
+  const x = k => L + k * step;
+  let out = soilAxis(scale, L, x(HOURS));
+  for (let k = 0; k < HOURS; k++) {
+    const t = base.time[base.now + 1 + k];
+    if (!t) break;
+    if (k && !t.endsWith('00:00')) continue;
+    if (k === 0 && Number(t.slice(11, 13)) > 17) continue;
+    out += `<path d="M${x(k)} 6V${20 + H}" stroke="var(--faint)" stroke-width="2"/><text x="${x(k) + 4}" y="14" font-weight="700">${weekday(t.slice(0, 10), 'short')} ${dayMonth(t.slice(0, 10))}</text>`;
+  }
+  const ends = [];
+  for (const { s, points } of lines) {
+    out += `<path class="line ${s.id}" d="${points.map((p, k) => (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + scale.y(p.v).toFixed(1)).join('')}"/>`;
+    ends.push({ s, x: x(points.length - 1), y: scale.y(points[points.length - 1].v) + 4 });
+  }
+  // Οι ετικέτες στο τέλος κάθε γραμμής δεν πατούν η μία την άλλη.
+  ends.sort((a, b) => a.y - b.y).forEach((e, n) => { if (n && Math.abs(e.x - ends[n - 1].x) < 60) e.y = Math.max(e.y, ends[n - 1].y + 13); });
+  out += ends.map(e => `<text class="${e.s.id}" x="${e.x + 5}" y="${e.y}" font-weight="700">${e.s.name}</text>`).join('');
+  out += '<path id="cross" d="" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>';
+  $('week').innerHTML = `<svg width="${W}" height="${H + 28}" role="img" aria-label="Γραμμές ανά πηγή· οι τιμές ανά ημέρα είναι στον πίνακα από κάτω">${out}</svg>`;
+  $('week').scrollLeft = at;
+  week = { lines, x, L, step, HOURS, H };
+  readWeek(0);
+}
+function readWeek(k) {
+  if (!week) return;
+  const t = week.lines[0].points[k]?.t;
+  if (!t) return;
+  $('week').querySelector('#cross').setAttribute('d', k ? `M${week.x(k)} 20V${20 + week.H}` : '');
+  $('read7').textContent = `${weekday(t.slice(0, 10))} ${t.slice(11)}: ` + week.lines.map(({ s, points }) => {
+    const p = points.find(q => q.t === t);
+    return `${s.name} ${!p ? '–' : p.v > 0 ? `νερό ${mm(p.v)}` : `χωράει ${mm(-p.v)}`}`;
+  }).join(' · ') + ' (mm)';
+}
+for (const type of ['pointermove', 'pointerdown']) $('week').addEventListener(type, e => {
+  const svg = $('week').querySelector('svg');
+  if (!svg || !week) return;
+  readWeek(Math.max(0, Math.min(week.HOURS - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - week.L) / week.step))));
+});
+
+function showDays(r) {
+  const today = Page.athens(r.nowMs).slice(0, 10);
+  $('days').innerHTML = head(r.sources, 'Ημέρα') + '<tbody>' + Page.days(r).map((d, n) =>
+    `<tr class="${n > 2 ? 'far' : ''}"><td>${d.date === today ? 'Σήμερα' : d.date === Page.addDays(today, 1) ? 'Αύριο' : `${weekday(d.date, 'short')} ${dayMonth(d.date)}`}</td>${d.cells.map(c =>
+      `<td>${c.level === null ? '–' : `<span class="badge ${info(c.level).cls}">${info(c.level).short}</span>${c.cause ? `<small>${c.cause}</small>` : ''}`}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+
+function showPast(r) {
+  const list = r.sources.slice(0, 2).filter(s => s.o && s.standing !== null);
+  if (!list.length) {
+    $('found').textContent = 'Χωρίς δεδομένα για το παρελθόν.';
+    $('past').innerHTML = '';
+    return;
+  }
+  const span = p => p.from === p.to ? dayMonth(p.from) : `${dayMonth(p.from)} ως ${dayMonth(p.to)}`;
+  $('found').textContent = list.map(s => {
+    const found = Page.periods(s);
+    return `Κατά το ${s.name} ${found.length ? 'θα στεκόταν νερό (6 ώρες ή παραπάνω): ' + found.map(span).join(', ') : 'δεν θα στεκόταν νερό'}.`;
+  }).join(' ');
+
+  const W = Math.max(300, $('past').clientWidth), L = 30, R = 6, H = 150, BARS = 56;
+  const base = list[0], count = base.now + 1;
+  const x = i => L + i / Math.max(1, count - 1) * (W - L - R);
+  const scale = soilScale(list.flatMap(s => s.o.before.map(depthOf)), H, 6);
+  let out = soilAxis(scale, L, W - R);
+  for (const s of list) {
+    out += `<path class="line ${s.id}" d="${s.o.before.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + scale.y(depthOf(p)).toFixed(1)).join('')}"/>`;
+  }
+  // Βροχή του σταθμού ανά ημέρα, σε δική της κλίμακα κάτω από τις γραμμές.
+  const reading = r.station.reading, daily = { ...(live?.days || {}) };
+  if (reading) daily[reading.local.slice(0, 10)] = reading.today;
+  const dates = base.time.slice(0, count).map(t => t.slice(0, 10)).filter((d, i, all) => d !== all[i - 1]);
+  const values = dates.map(d => num(daily[d]) ? daily[d] : null);
+  const floor = 6 + H + 24 + (live?.days ? BARS : 0), max = Math.max(5, ...values.filter(v => v !== null));
+  const day = (W - L - R) / dates.length;
+  if (live?.days) out += `<text x="${L}" y="${6 + H + 18}" font-weight="700">Σταθμός: βροχή ανά ημέρα, mm</text><path d="M${L} ${floor}H${W - R}" stroke="var(--rule)" stroke-width="2"/>`;
+  values.forEach((v, n) => {
+    if ((dates.length - 1 - n) % 7 === 0) out += `<text x="${Math.min(W - R - 12, L + n * day + day / 2)}" y="${floor + 14}" text-anchor="middle" fill="var(--dim)">${dayMonth(dates[n])}</text>`;
+    if (!live?.days) return;
+    if (v > 0) out += `<rect x="${L + n * day + 1}" y="${floor - v / max * (BARS - 14)}" width="${Math.max(1, day - 2)}" height="${v / max * (BARS - 14)}" fill="var(--water)"/>`;
+    if (v > 0 && v === Math.max(...values.filter(q => q !== null))) out += `<text x="${L + n * day + day / 2}" y="${floor - v / max * (BARS - 14) - 4}" text-anchor="middle">${mm(v)}</text>`;
+    if (v === null) out += `<text x="${L + n * day + day / 2}" y="${floor - 3}" text-anchor="middle" fill="var(--dim)">·</text>`;
+  });
+  const gaps = values.filter(v => v === null).length;
+  $('past').innerHTML = `<svg width="${W}" height="${floor + 20}" role="img" aria-label="Χώρος και νερό στο χώμα και βροχή του σταθμού, 31 ημέρες">${out}</svg>` +
+    (!live?.days ? '<p class="soft">Δεν έχω ακόμη τις ημερήσιες βροχές του σταθμού.</p>' : gaps ? '<p class="soft">Οι τελείες είναι ημέρες χωρίς τιμή του σταθμού.</p>' : '');
 }
 
 function render() {
-  if (!data) return;
-  if (Date.now() - fetchedAt > STALE_MS) return showUnknown('Τα δεδομένα είναι παλιά. Κλείσε και άνοιξε ξανά τη σελίδα.');
-  const time = data.hourly.time;
-  const now = time.indexOf(athensHour());
-  if (now < 0) return showUnknown('Τα δεδομένα δεν καλύπτουν την τωρινή ώρα.');
-  const models = {};
-  for (const m of MODELS) {
-    const s = data.hourly['precipitation_' + m];
-    if (s) models[m] = s;
-  }
-
-  const days = [];
-  for (let i = now; i < time.length && days.length < 7; ) {
-    const date = time[i].slice(0, 10);
-    let end = i;
-    while (end + 1 < time.length && time[end + 1].startsWith(date)) end++;
-    days.push({ date, from: i, end, r: Risk.combine(models, i, end), rain: Risk.typical(models, i, end) });
-    i = end + 1;
-  }
-
-  // Η μεγάλη ένδειξη: από τώρα και για τις επόμενες 24 ώρες.
-  const soon = Risk.combine(models, now, now + 24);
-  // Η χειρότερη από τις επόμενες ημέρες, αν ξεπερνά το τώρα.
-  let worst = null;
-  days.forEach((d, i) => {
-    if (d.r.level !== null && d.r.level > (worst ? worst.level : (soon.level ?? 0))) worst = { level: d.r.level, date: d.date, i };
-  });
-  let why = reason(soon), word = null;
-  if (worst) {
-    const when = `${dayName(worst.date, worst.i)}: ${info(worst.level).short}${worst.i > 2 ? ' (λιγότερο βέβαιο)' : ''}`;
-    if (soon.level === 0) { word = 'Ήρεμα για τώρα'; why = reason(days[worst.i].r); }
-    $('next').textContent = when;
-  }
-  $('next').hidden = !worst;
-  $('next').className = (worst ? info(worst.level).cls : '');
-  const tops = Object.values(models).map(m => Risk.strongest(m, now, now + 24)).filter(v => v !== null);
-  setHero(soon.level, word, why, soon.level === null ? null
-    : { v: Risk.typical(models, now, now + 24), wet: Math.max(...tops), src: 'Πρόγνωση 24 ωρών' });
-  forecastLevel = soon.level;
-  applyLive();
-  drawHours(models, now);
-  drawSources(models, now);
-  drawDays(models, days);
-
+  if (!ready) return;
+  state = Page.evaluate({ ecmwf: fetched.ecmwf, icon: fetched.icon, pos, live, now: Date.now() });
+  showHero(state);
+  showColumns(state);
+  showBecause(state);
+  showSteps(state);
+  showWeek(state);
+  showDays(state);
+  showPast(state);
 }
 
-async function load() {
-  try {
-    const res = await fetch(URL_, { cache:'no-store', signal: AbortSignal.timeout(20000) });
-    if (!res.ok) throw new Error(res.status);
-    const json = await res.json();
-    if (!json.hourly?.time) throw new Error('format');
-    data = json; fetchedAt = Date.now();
-    render();
-  } catch (e) {
-    console.error(e);
-    if (!data || Date.now() - fetchedAt > STALE_MS) showUnknown('Δεν μπόρεσα να πάρω τις προγνώσεις. Έλεγξε το ίντερνετ και δοκίμασε ξανά.');
-    else render();
-  }
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); load(); } });
-drawGauge(null);
+addEventListener('resize', () => { fitVerdict(); if (state) { showWeek(state); showPast(state); } });
+document.fonts.addEventListener('loadingdone', fitVerdict);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); load(); loadLive(); loadPoseidon(); } });
 setInterval(load, 15 * 60e3);
-load();
+setInterval(loadLive, 5 * 60e3);
+setInterval(loadPoseidon, 30 * 60e3);
+// Πρώτο συμπέρασμα μόνο όταν απαντήσουν (ή αποτύχουν) όλες οι πηγές, για να μην αλλάζει μπροστά σου.
+Promise.allSettled([load(), loadLive(), loadPoseidon()]).then(() => { ready = true; render(); });
 </script>
 </body>
 </html>

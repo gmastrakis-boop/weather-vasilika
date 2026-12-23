@@ -1,7 +1,8 @@
 // Διαβάζει τον σταθμό IVASSI22 (με άδεια) και τυπώνει JSON. Χρειάζεται μόνο Node και Chrome.
-const { execFileSync } = require('child_process');
+const run = require('util').promisify(require('child_process').execFile);
 const fs = require('fs'), os = require('os'), path = require('path');
 const STATION = 'IVASSI22';
+const DAYS_BACK = 31;
 
 // Ώρα Ελλάδας ως "YYYY-MM-DD HH:MM".
 function athens(ms) {
@@ -55,33 +56,78 @@ function summarise(rows) {
   return { local: new Date(last.at).toISOString().slice(0, 16).replace('T', ' '), rate: one(last.rate), rain3h: one(rain3h), today: one(last.accum) };
 }
 
-function render(date) {
-  const url = `https://www.wunderground.com/dashboard/pws/${STATION}/table/${date}/${date}/daily`;
+// Ημερήσιες βροχές από τον μηνιαίο πίνακα: { "YYYY-MM-DD": mm }. Τα κελιά δεν γράφουν μονάδα,
+// τη γράφει η επικεφαλίδα ("Total (mm)" ή "Total (in)"). Χωρίς σίγουρη μονάδα: null.
+function parseMonthly(html, month) {
+  for (const table of html.match(/<table[\s\S]*?<\/table>/g) || []) {
+    const rows = (table.match(/<tr[\s\S]*?<\/tr>/g) || [])
+      .map(r => (r.match(/<t[dh][\s\S]*?<\/t[dh]>/g) || []).map(text));
+    const head = rows.find(r => r.some(h => /^total\s*(\(|$)/i.test(h) && r.length > 5));
+    if (!head) continue;
+    const at = head.findIndex(h => /^total\s*(\(|$)/i.test(h));
+    const unit = /^total\s*\(\s*(mm|in)\s*\)$/i.exec(head[at]);
+    if (!unit) return null;
+    const days = {};
+    for (const c of rows) {
+      const m = /^(\d{1,2})\/(\d{1,2})$/.exec(c[0] || '');
+      // Η γραμμή δεδομένων έχει ένα κελί παραπάνω (την ημερομηνία) από τη γραμμή των μονάδων.
+      if (!m || c.length !== head.length + 1 || Number(m[1]) !== Number(month.slice(5, 7))) continue;
+      const v = c[at + 1];
+      if (!/^\d+(\.\d+)?$/.test(v)) continue;
+      days[month + '-' + m[2].padStart(2, '0')] = Math.round(Number(v) * (unit[1].toLowerCase() === 'in' ? 25.4 : 1) * 100) / 100;
+    }
+    return days;
+  }
+  return null;
+}
+
+async function render(date, kind = 'daily') {
+  const url = `https://www.wunderground.com/dashboard/pws/${STATION}/table/${date}/${date}/${kind}`;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'station-'));
   try {
-    return execFileSync(process.env.CHROME || 'google-chrome', ['--headless=new', '--disable-gpu', `--user-data-dir=${profile}`,
-      '--virtual-time-budget=30000', '--dump-dom', url], { encoding: 'utf8', timeout: 90000, maxBuffer: 20e6, stdio: ['ignore', 'pipe', 'ignore'] });
+    const { stdout } = await run(process.env.CHROME || 'google-chrome', ['--headless=new', '--disable-gpu', `--user-data-dir=${profile}`,
+      '--virtual-time-budget=30000', '--dump-dom', url], { encoding: 'utf8', timeout: 90000, maxBuffer: 20e6 });
+    return stdout;
   } finally {
     try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* ο browser μπορεί να κρατάει ακόμη αρχεία */ }
   }
 }
 
-function read(now = Date.now()) {
+// Τρέχων και προηγούμενος μήνας. Ό,τι αποτύχει απλώς λείπει: η ζωντανή μέτρηση δεν εξαρτάται από αυτό.
+async function history(today) {
+  const day = ms => new Date(ms).toISOString().slice(0, 10);
+  const first = today.slice(0, 8) + '01';
+  const previous = day(clock(first + ' 12:00') - 86400e3).slice(0, 8) + '01';
+  const since = day(clock(today + ' 12:00') - DAYS_BACK * 86400e3);
+  const months = await Promise.all([previous, first].map(async date => {
+    try {
+      return parseMonthly(await render(date, 'monthly'), date.slice(0, 7));
+    } catch (e) {
+      console.error('monthly ' + date.slice(0, 7) + ': ' + (e.killed ? 'timeout' : e.code || 'error'));
+      return null;
+    }
+  }));
+  const days = Object.entries(Object.assign({}, ...months)).filter(([d]) => d >= since && d <= today);
+  return days.length ? Object.fromEntries(days.sort()) : null;
+}
+
+async function read(now = Date.now()) {
   const local = athens(now);
   const today = local.slice(0, 10);
   const yesterday = new Date(clock(local) - 86400e3).toISOString().slice(0, 10);
   // Νωρίς τη νύχτα το τρίωρο πιάνει και τη χθεσινή ημέρα.
   const dates = Number(local.slice(11, 13)) < 4 ? [yesterday, today] : [today];
-  const rows = dates.flatMap(d => parseTable(render(d), d));
+  const past = history(today);
+  const rows = (await Promise.all(dates.map(async d => parseTable(await render(d), d)))).flat();
   if (!rows.length) throw new Error('Δεν βρέθηκαν μετρήσεις στη σελίδα του σταθμού.');
   const result = summarise(rows);
   const age = clock(local) - clock(result.local);
   if (age < -10 * 60e3) throw new Error('Μέτρηση από το μέλλον: ' + result.local);
-  return { station: STATION, time: new Date(now - age).toISOString().slice(0, 16) + 'Z', ...result };
+  const days = await past;
+  return { station: STATION, time: new Date(now - age).toISOString().slice(0, 16) + 'Z', ...result, ...(days && { days }) };
 }
 
-module.exports = { parseTable, summarise };
+module.exports = { parseTable, parseMonthly, summarise };
 if (require.main === module) {
-  try { console.log(JSON.stringify(read())); }
-  catch (e) { console.error(e.message); process.exit(1); }
+  read().then(x => console.log(JSON.stringify(x))).catch(e => { console.error(e.message); process.exit(1); });
 }
