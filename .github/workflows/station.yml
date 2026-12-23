@@ -1,0 +1,35 @@
+# Κάθε 10 λεπτά: ο σταθμός (live.json) και η πρόγνωση του Ποσειδώνα (poseidon.json), στον κλάδο "data".
+name: station
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: station
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      TZ: Europe/Athens
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Read the station and Poseidon
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          node station.js > "$RUNNER_TEMP/out/live.json" || rm "$RUNNER_TEMP/out/live.json"
+          node poseidon.js > "$RUNNER_TEMP/out/poseidon.json" || rm "$RUNNER_TEMP/out/poseidon.json"
+      - name: Save what was read
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data; then git switch data; else git switch --orphan data; fi
+          cp "$RUNNER_TEMP"/out/*.json .
+          git add ./*.json
+          git diff --cached --quiet || { git commit -m "reading" && git push origin data; }
+      - name: Fail if one of them is missing
+        run: test -f "$RUNNER_TEMP/out/live.json" && test -f "$RUNNER_TEMP/out/poseidon.json"
