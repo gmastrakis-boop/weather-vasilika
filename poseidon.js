@@ -13,14 +13,24 @@ function parse(list) {
   return { hours };
 }
 
+// Η σύνδεση αποτυγχάνει πότε πότε: ως 3 προσπάθειες.
+async function read(tries = 3) {
+  try {
+    const r = await fetch(URL_, { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return parse(await r.json());
+  } catch (e) {
+    if (tries <= 1) throw e;
+    await new Promise(ok => setTimeout(ok, 10000));
+    return read(tries - 1);
+  }
+}
+
 module.exports = { parse };
 if (require.main === module) {
-  fetch(URL_, { signal: AbortSignal.timeout(30000) })
-    .then(r => { if (!r.ok) throw new Error('Ποσειδών: ' + r.status); return r.json(); })
-    .then(list => console.log(JSON.stringify(parse(list))))
-    .catch(e => {
-      // Το "::error::" εμφανίζει την αιτία στη σελίδα της εργασίας στο GitHub.
-      console.error(`::error::Poseidon: ${e.message} ${e.cause ? e.cause.code || e.cause.message : ''}`);
-      process.exitCode = 1;
-    });
+  read().then(x => console.log(JSON.stringify(x))).catch(e => {
+    // Το "::error::" εμφανίζει την αιτία στη σελίδα της εργασίας στο GitHub.
+    console.error(`::error::Poseidon: ${e.message} ${e.cause ? e.cause.code || e.cause.message : ''}`);
+    process.exitCode = 1;
+  });
 }
