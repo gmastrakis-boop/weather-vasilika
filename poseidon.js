@@ -18,5 +18,9 @@ if (require.main === module) {
   fetch(URL_, { signal: AbortSignal.timeout(30000) })
     .then(r => { if (!r.ok) throw new Error('Ποσειδών: ' + r.status); return r.json(); })
     .then(list => console.log(JSON.stringify(parse(list))))
-    .catch(e => { console.error(e.message); process.exitCode = 1; });
+    .catch(e => {
+      // Το "::error::" εμφανίζει την αιτία στη σελίδα της εργασίας στο GitHub.
+      console.error(`::error::Poseidon: ${e.message} ${e.cause ? e.cause.code || e.cause.message : ''}`);
+      process.exitCode = 1;
+    });
 }
